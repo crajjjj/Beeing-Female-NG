@@ -37,7 +37,7 @@ subs:
         help: 0-3
   - name: impregnate
     func: Impregnate
-    help: Make her pregnant now (Trimester 1); the fathers are the men whose sperm is in her, else a stock father. Fertility and contraception are skipped
+    help: Make her pregnant now (Trimester 1); the fathers are the men whose sperm is in her, else a stock father. With a man selected, the player is the mother and he is the father. Fertility and contraception are skipped
     args:
       - name: children
         type: int

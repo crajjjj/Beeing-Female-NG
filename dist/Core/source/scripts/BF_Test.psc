@@ -183,8 +183,9 @@ Function Phase(int newPhase) Global
 EndFunction
 
 ; Makes her pregnant now, with the fathers the MCM cheat page's "Job to do"
-; picks: the men whose sperm is in her, else one of BF's stock cheat fathers.
-; Goes through ImpregnateA, so the conception event and the add-ons run as for
+; picks: the men whose sperm is in her, else one of BF's stock cheat fathers
+; (which never resolve: the baby has no father). With a MAN selected in the
+; console, the player is the mother and he is the father. Goes through ImpregnateA, so the conception event and the add-ons run as for
 ; a real conception; fertility, contraception and the lore-friendly check are
 ; skipped. 0 children lets BF roll the number, as a conception does.
 ; params in YAML order: children
@@ -196,6 +197,15 @@ Function Impregnate(int children) Global
 		Print("bftest: BeeingFemale.esm is not loaded")
 		return
 	endif
+	; A man selected in the console fathers the PLAYER's pregnancy. The stock fathers
+	; are NPC base records (CheatAddFather), which never resolve to an Actor, so without
+	; this no test pregnancy had a father of any race.
+	Actor chosenFather = None
+	Actor player = Game.GetPlayer()
+	if a != player && sys.IsValidateFemaleActor(a) <= 0 && sys.IsValidateMaleActor(a, true) > 0
+		chosenFather = a
+		a = player
+	endif
 	int valid = sys.IsValidateFemaleActor(a)
 	if valid <= 0
 		Print("bftest impregnate: BF does not cycle " + NameOf(a) + " (validation code " + valid + ")")
@@ -206,7 +216,13 @@ Function Impregnate(int children) Global
 		Print("bftest impregnate: " + NameOf(a) + " is already pregnant (" + StateName(old) + "); use bftest trimester or bftest birth")
 		return
 	endif
-	Actor[] fathers = ctrl.GetRelevantSpermActors(a, true)
+	Actor[] fathers
+	if chosenFather
+		fathers = new Actor[1]
+		fathers[0] = chosenFather
+	else
+		fathers = ctrl.GetRelevantSpermActors(a, true)
+	endif
 	if !fathers || fathers.Length == 0
 		fathers = new Actor[1]
 		int n = sys.CheatAddFather.Length
