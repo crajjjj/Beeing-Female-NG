@@ -218,11 +218,14 @@
 				<group name="SlaveTats Tattoo Packs" type="SelectAny">
 					<plugins order="Explicit">
 						<plugin name="Womb &amp; Birth-count tattoos">
-							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) the BabyTracker tattoos (birth-count tally and semen circle) and the Menstruation tattoo (a blood splatter shown together with the menstrual blood effect). Enable the matching toggles on the MCM Children page after install. For UBE characters, also install the UBE tattoo textures option of BF UBE Support. Requires SlaveTats; safe to skip if you do not use it.</description>
+							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) the BabyTracker tattoos (birth-count tally and semen circle) and the Menstruation tattoo (a blood splatter shown together with the menstrual blood effect). Enable the matching toggles on the MCM Children page after install. When UBE_AllRace.esp is in your load order, UBE copies of these tattoos are installed with them and BF uses them on UBE characters (if you add UBE later, reinstall BF to get them). Requires SlaveTats; safe to skip if you do not use it.</description>
 							<image path="Fomod_resources\fw.jpg" />
 							<files>
 								<folder source="SlaveTats" destination="" priority="0" />
 							</files>
+							<conditionFlags>
+								<flag name="bf_slavetats">On</flag>
+							</conditionFlags>
 							<typeDescriptor>
 								<dependencyType>
 									<defaultType name="Optional"/>
@@ -242,4 +245,27 @@
 			</optionalFileGroups>
 		</installStep>
     </installSteps>
+	<!-- UBE copies of the tattoo packs: installed with the packs whenever UBE_AllRace.esp is in the load order (active or not), no option to tick -->
+	<conditionalFileInstalls>
+		<patterns>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="bf_slavetats" value="On"/>
+					<fileDependency file="UBE_AllRace.esp" state="Active"/>
+				</dependencies>
+				<files>
+					<folder source="SlaveTatsUBE" destination="" priority="0" />
+				</files>
+			</pattern>
+			<pattern>
+				<dependencies operator="And">
+					<flagDependency flag="bf_slavetats" value="On"/>
+					<fileDependency file="UBE_AllRace.esp" state="Inactive"/>
+				</dependencies>
+				<files>
+					<folder source="SlaveTatsUBE" destination="" priority="0" />
+				</files>
+			</pattern>
+		</patterns>
+	</conditionalFileInstalls>
 </config>

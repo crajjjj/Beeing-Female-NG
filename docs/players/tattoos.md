@@ -56,11 +56,11 @@ It follows the blood on every woman who shows it, NPCs included. That costs one 
 
 ## UBE Bodies
 
-UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them. The **BF UBE Support** add-on has an optional **UBE tattoo textures** component with a converted copy of every tattoo above. With it installed, Beeing Female puts the copy on every woman of a UBE race, the player and NPCs alike; everyone else keeps the stock tattoo.
+UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them. Beeing Female ships a converted copy of every tattoo above, and its installer adds them with the tattoo packs by itself when `UBE_AllRace.esp` is in your load order; there is nothing to tick. Beeing Female then puts the copy on every woman of a UBE race, the player and NPCs alike; everyone else keeps the stock tattoo.
 
-A tattoo that was already on a UBE character before you installed the copies switches over the next time it changes. Press **Refresh Tattoos** to switch the player's at once.
+If you add UBE after installing Beeing Female, reinstall Beeing Female (keep your choices) to get the copies. A tattoo that was already on a UBE character before the copies were there switches over the next time it changes. Press **Refresh Tattoos** to switch the player's at once.
 
-The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE tattoo textures installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. The **Menstrual blood** option still turns the blood, and with it this tattoo, off for everyone.
+The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE copies installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. The **Menstrual blood** option still turns the blood, and with it this tattoo, off for everyone.
 
 ## Removing the Tattoos
 

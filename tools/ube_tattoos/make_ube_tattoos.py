@@ -12,7 +12,7 @@ one triangle to the next. So the offset from each UBE vertex to its closest CBBE
 smoothed over the UBE mesh first (seams welded, so both sides of a UV seam move together), each
 vertex is matched from its point plus that smooth offset, and texels interpolate the vertices.
 
-The copies go to dist/Optional/BF_UBESupport/textures/actors/Character/Slavetats/UBE/<texture>,
+The copies go to dist/SlaveTatsUBE/textures/actors/Character/Slavetats/UBE/<texture>,
 the path the community UBE conversion packs and the UBE build of SlaveTatsNG use.
 FWController.AddBFTattoo picks them for an actor of a UBE_AllRace.esp race.
 
@@ -46,7 +46,7 @@ import ube_face_remap as F  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SLAVETATS = os.path.join(ROOT, r"dist\SlaveTats\textures\actors\Character\Slavetats")
-OUT = os.path.join(ROOT, r"dist\Optional\BF_UBESupport\textures\actors\Character\Slavetats\UBE")
+OUT = os.path.join(ROOT, r"dist\SlaveTatsUBE\textures\actors\Character\Slavetats\UBE")
 PACKS = ("BF Womb tattoo.json", "BabyTracker.json", "BF Menstruation.json")
 SMOOTH_ITERS = 30          # Laplacian passes over the offset field
 UV_PASSES = int(os.environ.get("UV_PASSES", "30"))   # Taubin pass pairs over the matched UVs

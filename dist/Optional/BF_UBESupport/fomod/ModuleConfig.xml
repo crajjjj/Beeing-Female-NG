@@ -18,29 +18,6 @@
             </plugin>
           </plugins>
         </group>
-        <group name="SlaveTats Tattoos" type="SelectAny">
-          <plugins order="Explicit">
-            <plugin name="UBE tattoo textures">
-              <description>UBE copies of the textures in BF's SlaveTats tattoo packs (Womb State Tattoo, BabyTracker birth count and semen circle, Menstruation tattoo). UBE bodies have their own UV layout, so the stock textures land in the wrong place on them; BF NG 3.6.13+ applies these copies to characters of a UBE race instead, and the UBE build of SlaveTatsNG finds them too. The copies sit at textures\actors\character\slavetats\UBE\, the same paths other UBE conversion packs use, so whichever pack your mod manager places higher is the one shown. Requires SlaveTats and the tattoo packs from the main Beeing Female NG installer.</description>
-              <files>
-                <folder source="textures" destination="textures" priority="0" />
-              </files>
-              <typeDescriptor>
-                <dependencyType>
-                  <defaultType name="Optional" />
-                  <patterns>
-                    <pattern>
-                      <dependencies operator="And">
-                        <fileDependency file="SlaveTats.esp" state="Active" />
-                      </dependencies>
-                      <type name="Recommended" />
-                    </pattern>
-                  </patterns>
-                </dependencyType>
-              </typeDescriptor>
-            </plugin>
-          </plugins>
-        </group>
       </optionalFileGroups>
     </installStep>
   </installSteps>
