@@ -50,7 +50,7 @@ Exactly one tattoo from the set is shown at a time, and it updates on every cycl
 
 ## Menstruation Tattoo
 
-A blood splatter at the vulva, shown together with the menstrual blood effect (the blood shader the cycle casts during menstruation, see [Cycle & Conception](cycle-and-conception.md)). It goes on when the blood starts and comes off with it: at the end of the period, when she swims, when a fresh pad or tampon goes on, or when she becomes pregnant. Bleeding after a birth shows it too, since that uses the same blood effect; that blood ends with her recovery.
+A blood splatter at the vulva, shown together with the menstrual blood effect (the blood shader the cycle casts during menstruation, see [Cycle & Conception](cycle-and-conception.md)). It goes on when the blood starts and comes off with it: at the end of the period, when she swims, when a fresh pad or tampon goes on, or when she becomes pregnant. Bleeding after a birth or a miscarriage shows it too; that blood ends with her recovery.
 
 It follows the blood on every woman who shows it, NPCs included. That costs one SlaveTats update when the blood starts and one when it ends, not one per cycle tick. With the MCM **Menstrual blood** option off there is no blood, so there is no tattoo either.
 
@@ -64,7 +64,7 @@ UBE bodies have their own texture layout, so the stock tattoos land in the wrong
 
 Planning to add UBE later? Tick **UBE tattoo copies** anyway: the copies do nothing until a UBE character uses them. If you installed without them, reinstall Beeing Female and tick the option. A tattoo that was already on a UBE character before the copies were there switches over the next time it changes. Press **Refresh Tattoos** to switch the player's at once.
 
-The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE copies installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. Her copy also carries the trickles down the inner thighs that the blood effect draws on a CBBE body. Without the copies she never gets it, since the stock texture would land on her shoulder. With the **Menstrual blood** option off nobody gets it.
+Beeing Female's blood, milk and wash-out effects are painted for the CBBE body; on a UBE body they would land in the wrong place (the blood under her left breast, the milk on her waist), so Beeing Female switches them off on her. So with the UBE copies installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. Her copy also carries the trickles down the inner thighs that the blood effect draws on a CBBE body. Without the copies she never gets it, since the stock texture would land on her shoulder. With the **Menstrual blood** option off nobody gets it.
 
 ## Removing the Tattoos
 

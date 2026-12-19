@@ -43,7 +43,9 @@ Function Status() Global
 	endif
 
 	String blood = "none"
-	if a.HasMagicEffect(Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect)
+	if a.HasMagicEffect(Game.GetFormFromFile(0xAF66, "BeeingFemale.esm") as MagicEffect)
+		blood = "birth"
+	elseif a.HasMagicEffect(Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect)
 		blood = "heavy"
 	elseif a.HasMagicEffect(Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect)
 		blood = "light"
@@ -59,7 +61,7 @@ Function Status() Global
 
 	String body = "not UBE"
 	if ctrl.IsUbeActor(a)
-		body = "UBE (the blood shader is painted for CBBE and does not show on her)"
+		body = "UBE (the blood shader is painted for CBBE, so BF stops it on her and the tattoo shows the blood)"
 	endif
 	if Game.GetModByName("SlaveTats.esp") == 255
 		Print("  tattoo: SlaveTats is not installed; body " + body)
@@ -103,7 +105,7 @@ Function Start(int level) Global
 	Print("bftest start: " + strength + " menstrual blood cast on " + NameOf(a))
 	bool ube = ctrl.IsUbeActor(a)
 	if ube
-		Print("  UBE body: the blood shader is painted for CBBE and does not show on her")
+		Print("  UBE body: the blood shader is painted for CBBE, so BF stops it on her and the tattoo shows the blood")
 	endif
 
 	GlobalVariable menstruating = Game.GetFormFromFile(0x648BC, "BeeingFemale.esm") as GlobalVariable

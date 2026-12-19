@@ -1710,8 +1710,9 @@ endFunction
 ; Whether she shows the tattoo while she bleeds. Never with the MCM "Menstrual
 ; blood" option off (the blood after a birth is cast either way). On a UBE body:
 ; whenever the UBE copy is installed, whatever the tattoo toggle says, since the
-; blood shader's textures are painted for the CBBE body layout and do not show
-; there, so the tattoo is the only visible blood; never without the copy, since
+; blood shader's textures are painted for the CBBE body layout and would land
+; under her breast, so FWEffectMenstruationBlood stops them there and the tattoo
+; is the only visible blood; never without the copy, since
 ; the stock texture would land on her shoulder. Anyone else: the tattoo toggle.
 ; The path repeats "BF Menstruation.json".
 bool function MenstruationTattooWanted(actor Woman)
@@ -1760,7 +1761,9 @@ bool function HasMenstrualBlood(actor Woman)
 	endif
 	MagicEffect bloodLow = Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect
 	MagicEffect bloodHigh = Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect
-	return (bloodLow && Woman.HasMagicEffect(bloodLow)) || (bloodHigh && Woman.HasMagicEffect(bloodHigh))
+	; the birth's and a miscarriage's blood carries the tattoo too
+	MagicEffect bloodBig = Game.GetFormFromFile(0xAF66, "BeeingFemale.esm") as MagicEffect
+	return (bloodLow && Woman.HasMagicEffect(bloodLow)) || (bloodHigh && Woman.HasMagicEffect(bloodHigh)) || (bloodBig && Woman.HasMagicEffect(bloodBig))
 endFunction
 
 ; MCM toggles and Refresh: make her tattoo match the toggles, her body and her
