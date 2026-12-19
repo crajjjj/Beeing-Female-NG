@@ -1,9 +1,9 @@
 # Tattoos (SlaveTats)
 
-If SlaveTats is installed, three optional tattoo features are available (enable in MCM under Children). The tattoo packs themselves -- **BabyTracker** for the first two and **BF Womb tattoo** for the womb state -- are an optional component in the FOMOD installer (the **SlaveTats Tattoo Packs** step, shown and pre-selected only when `SlaveTats.esp` is active). Re-run the installer and tick it if you skipped it.
+If SlaveTats is installed, four optional tattoo features are available (enable in MCM under Children). The tattoo packs themselves -- **BabyTracker** for the first two, **BF Womb tattoo** for the womb state and **BF Menstruation** for the menstruation tattoo -- are an optional component in the FOMOD installer (the **SlaveTats Tattoo Packs** step, shown and pre-selected only when `SlaveTats.esp` is active). Re-run the installer and tick it if you skipped it.
 
 !!! note "Register the packs in SlaveTats"
-    After installing the tattoo packs, **classic SlaveTats** has to register them before Beeing Female can apply them. Open the SlaveTats MCM once so it re-scans its JSON definitions and picks up the **BF Womb** and **BabyTracker** packs -- if the overlays never appear, this is almost always why. **SlaveTats NG** registers new packs automatically, so you can skip this step.
+    After installing the tattoo packs, **classic SlaveTats** has to register them before Beeing Female can apply them. Open the SlaveTats MCM once so it re-scans its JSON definitions and picks up the **BF Womb**, **BF Menstruation** and **BabyTracker** packs -- if the overlays never appear, this is almost always why. **SlaveTats NG** registers new packs automatically, so you can skip this step.
 
 ## Baby Tracker Tattoos
 
@@ -47,6 +47,20 @@ A single womb-diagram tattoo that mirrors the full reproductive state and update
 | ![Quadruplets](../assets/tattoos/womb-quads.png){ width="150" } | ![Birth](../assets/tattoos/womb-birth.png){ width="150" } | |
 
 Exactly one tattoo from the set is shown at a time, and it updates on every cycle tick. **Player only by default.** Because it re-applies on every cycle/semen change, broadcasting it to tracked NPCs is expensive (and the belly overlay is rarely visible on clothed actors), so it is gated behind an INI opt-in: set `Global_WombTattooNPCs=true` in `Default Global Settings.ini` (and enable that add-on) to extend it to tracked female NPCs. If you later turn the option off, press **Refresh Tattoos** (MCM → Children) once to strip the womb overlay back off any NPCs that still have it.
+
+## Menstruation Tattoo
+
+A blood splatter at the vulva, shown together with the menstrual blood effect (the blood shader the cycle casts during menstruation, see [Cycle & Conception](cycle-and-conception.md)). It goes on when the blood starts and comes off with it: at the end of the period, when she swims, when a fresh pad or tampon goes on, or when she becomes pregnant. Bleeding after a birth shows it too, since that uses the same blood effect.
+
+It follows the blood on every woman who shows it, NPCs included. That costs one SlaveTats update when the blood starts and one when it ends, not one per cycle tick. With the MCM **Menstrual blood** option off there is no blood, so there is no tattoo either.
+
+## UBE Bodies
+
+UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them. The **BF UBE Support** add-on has an optional **UBE tattoo textures** component with a converted copy of every tattoo above. With it installed, Beeing Female puts the copy on every woman of a UBE race, the player and NPCs alike; everyone else keeps the stock tattoo.
+
+A tattoo that was already on a UBE character before you installed the copies switches over the next time it changes. Press **Refresh Tattoos** to switch the player's at once.
+
+The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE tattoo textures installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. The **Menstrual blood** option still turns the blood, and with it this tattoo, off for everyone.
 
 ## Removing the Tattoos
 

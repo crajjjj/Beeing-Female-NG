@@ -1419,6 +1419,90 @@ function StopPMSArousalDebuff(actor Woman)
 	FWInterfaceArousal.StopPMSDebuff(Woman)
 endFunction
 
+; Adds a tattoo of one of BF's SlaveTats packs, like SlaveTats.simple_add_tattoo,
+; but with the UBE copy of its texture on a UBE actor (see BFTattooTexture). A
+; tattoo already applied with the other texture (put on before the copy was
+; installed, or before a race change) is replaced. Removal stays
+; SlaveTats.simple_remove_tattoo, which matches by section and name, so it takes
+; either texture. Callers check that SlaveTats is installed, and SlaveTats needs
+; JContainers, so the JContainers calls here always resolve.
+bool function AddBFTattoo(actor Woman, string section, string name)
+	int template = JValue.retain(JMap.object(), "BF_Tattoo")
+	int matches = JValue.retain(JArray.object(), "BF_Tattoo")
+	int tattoo = 0
+	bool ok = false
+	JMap.setStr(template, "section", section)
+	JMap.setStr(template, "name", name)
+	if !SlaveTats.query_available_tattoos(template, matches) && JArray.count(matches) > 0
+		; a copy: the entry in the matches belongs to SlaveTats' shared tattoo cache
+		tattoo = JValue.retain(JValue.shallowCopy(JArray.getObj(matches, 0)), "BF_Tattoo")
+		string texture = BFTattooTexture(Woman, JMap.getStr(tattoo, "texture"))
+		JMap.setStr(tattoo, "texture", texture)
+		JMap.setInt(tattoo, "color", 0)
+		JMap.setFlt(tattoo, "invertedAlpha", 0.0)
+		JArray.clear(matches)
+		if !SlaveTats.query_applied_tattoos(Woman, template, matches)
+			int applied = JArray.getObj(matches, 0)
+			if applied && JMap.getStr(applied, "texture") == texture
+				ok = true
+			else
+				if applied
+					SlaveTats.remove_tattoos(Woman, applied, true, true)
+				endif
+				ok = !SlaveTats.add_tattoo(Woman, tattoo, -1, false, true)
+				SlaveTats.synchronize_tattoos(Woman, true)
+			endif
+		endif
+	endif
+	JValue.release(template)
+	JValue.release(matches)
+	if tattoo
+		JValue.release(tattoo)
+	endif
+	return ok
+endFunction
+
+; UBE (UBE_AllRace.esp) races have their own body UV layout, so a tattoo painted
+; for CBBE lands in the wrong place on them. A converted copy of each texture sits
+; under slavetats\UBE\ at the same sub-path: BF UBE Support ships BF's, and it is
+; also where the UBE build of SlaveTatsNG and the community UBE conversion packs
+; look. That build does not swap a texture already under UBE\, so the two never
+; stack. Without the copy on disk the stock texture is kept: SlaveTats refuses a
+; tattoo whose texture file is missing.
+string function BFTattooTexture(actor Woman, string texture)
+	if texture != "" && IsUbeActor(Woman)
+		string ubeTexture = "UBE\\" + texture
+		if JContainers.fileExistsAtPath(SlaveTats.ROOT() + SlaveTats.PREFIX() + ubeTexture)
+			return ubeTexture
+		endif
+	endif
+	return texture
+endFunction
+
+; True when her race comes from UBE_AllRace.esp, tested by the race's load-order
+; index, so new UBE races need no change here. It is not ESL-flagged as shipped;
+; a user who flags it gets the light-plugin test.
+bool function IsUbeActor(actor Woman)
+	if !Woman
+		return false
+	endif
+	Race r = Woman.GetRace()
+	if !r
+		return false
+	endif
+	int id = r.GetFormID()
+	int top = Math.LogicalAnd(Math.RightShift(id, 24), 0xFF)
+	int idx = Game.GetModByName("UBE_AllRace.esp")
+	if idx != 255
+		return top == idx
+	endif
+	idx = Game.GetLightModByName("UBE_AllRace.esp")
+	if idx >= 0 && idx < 4096
+		return top == 0xFE && Math.LogicalAnd(Math.RightShift(id, 12), 0xFFF) == idx
+	endif
+	return false
+endFunction
+
 ; BabyTracker SlaveTats integration
 function ApplyBabyTrackerTattoos(actor Mother)
 	if !cfg.BabyTrackerTattoos || !Mother
@@ -1439,17 +1523,17 @@ function ApplyBabyTrackerTattoos(actor Mother)
 	; ever rendered — which made high baby counts visually look like single
 	; ones. A tier display avoids the lie.
 	if babys >= 12
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby12", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby12")
 	elseif babys >= 8
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby8", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby8")
 	elseif babys >= 4
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby4", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby4")
 	elseif babys >= 3
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby3", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby3")
 	elseif babys >= 2
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby2", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby2")
 	else
-		SlaveTats.simple_add_tattoo(Mother, "BabyTracker", "Babytracker_baby1", 0, true, true)
+		AddBFTattoo(Mother, "BabyTracker", "Babytracker_baby1")
 	endif
 endFunction
 
@@ -1518,9 +1602,9 @@ function ApplySemenCircleTattoo(actor Woman, bool force = false)
 		SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle", true, true)
 	endif
 	if desired == 1
-		SlaveTats.simple_add_tattoo(Woman, "BabyTracker", "Babytracker_semen", 0, true, true)
+		AddBFTattoo(Woman, "BabyTracker", "Babytracker_semen")
 	elseif desired == 2
-		SlaveTats.simple_add_tattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle", 0, true, true)
+		AddBFTattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle")
 	endif
 	StorageUtil.SetIntValue(Woman, "FW.SemenTattooState", desired)
 endFunction
@@ -1535,6 +1619,65 @@ function RemoveSemenCircleTattoo(actor Woman)
 	SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_semen", true, true)
 	SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle", true, true)
 	StorageUtil.SetIntValue(Woman, "FW.SemenTattooState", 0)
+endFunction
+
+; "BF Menstruation" SlaveTats pack integration: a blood splatter that lives as
+; long as the menstrual blood shader. FWEffectMenstruationBlood adds it when a
+; VaginalBloodLow/High effect starts and removes it once neither is left, so it
+; needs no state of its own: SlaveTats' own applied list is the record.
+function ApplyMenstruationTattoo(actor Woman)
+	if !MenstruationTattooWanted(Woman)
+		return
+	endif
+	; already applied (a recast of the blood): query only, no redraw
+	AddBFTattoo(Woman, "BF Menstruation", "Menstrual blood")
+endFunction
+
+; Whether she shows the tattoo while she bleeds: with the MCM toggle on, or on
+; a UBE body whatever the toggle says. The blood shader's textures are painted
+; for the CBBE body layout and do not show on a UBE body, so there the tattoo is
+; the only visible blood. Without the toggle it goes on only when BF UBE
+; Support's UBE copy is installed (BFTattooTexture swaps the path): the stock
+; texture would land on her shoulder. The path repeats "BF Menstruation.json".
+bool function MenstruationTattooWanted(actor Woman)
+	if !Woman || Game.GetModByName("SlaveTats.esp") == 255
+		return false
+	endif
+	if cfg.MenstruationTattoos
+		return true
+	endif
+	string stock = "BF Menstruation\\Menstruation.dds"
+	return BFTattooTexture(Woman, stock) != stock
+endFunction
+
+function RemoveMenstruationTattoo(actor Woman)
+	if !Woman
+		return
+	endif
+	if Game.GetModByName("SlaveTats.esp") == 255
+		return
+	endif
+	SlaveTats.simple_remove_tattoo(Woman, "BF Menstruation", "Menstrual blood", true, true)
+endFunction
+
+; True while she shows menstrual blood (_BFAbilityEffectVaginalBleedingLow/High).
+; The blood spells are cast, not added, so HasSpell cannot answer this.
+bool function HasMenstrualBlood(actor Woman)
+	if !Woman
+		return false
+	endif
+	MagicEffect bloodLow = Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect
+	MagicEffect bloodHigh = Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect
+	return (bloodLow && Woman.HasMagicEffect(bloodLow)) || (bloodHigh && Woman.HasMagicEffect(bloodHigh))
+endFunction
+
+; MCM toggle and Refresh: make her tattoo match the toggle (or her UBE body) and her blood
+function RefreshMenstruationTattoo(actor Woman)
+	if HasMenstrualBlood(Woman) && MenstruationTattooWanted(Woman)
+		ApplyMenstruationTattoo(Woman)
+	else
+		RemoveMenstruationTattoo(Woman)
+	endif
 endFunction
 
 ; "BF Womb tattoo" SlaveTats pack integration (section "BF PW") - a single
@@ -1569,7 +1712,7 @@ function ApplyWombTattoo(actor Woman, bool force = false)
 		SlaveTats.simple_remove_tattoo(Woman, "BF PW", current, true, true)
 	endif
 	if desired != ""
-		SlaveTats.simple_add_tattoo(Woman, "BF PW", desired, 0, true, true)
+		AddBFTattoo(Woman, "BF PW", desired)
 	endif
 	StorageUtil.SetStringValue(Woman, "FW.WombTattooState", desired)
 endFunction

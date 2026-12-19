@@ -1,0 +1,283 @@
+Scriptname BF_Test Hidden
+{Console test harness, run through ConsoleUtil Extended (SKSE\CustomConsole\BF_Test.yaml):
+   bftest status       her cycle phase, menstrual blood, pad or tampon, cramps, settings, tattoo
+   bftest start [1]    put the menstrual blood on her now (0 light, the default; 1 heavy)
+   bftest stop         take the menstrual blood off her now
+   bftest phase 3      move her cycle to a phase (0 follicular, 1 ovulation, 2 luteal, 3 menstruation)
+ Target: the actor clicked in the console, else the one under the crosshair, else the player.}
+
+; Nothing printed here may contain a percent sign: ConsoleUtil Extended prints
+; through a printf-style call, where a stray one crashes the game.
+
+; params in YAML order: none
+Function Status() Global
+	Actor a = Target()
+	FWSystem sys = System()
+	FWController ctrl = Controller()
+	if !sys || !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	Actor player = Game.GetPlayer()
+	String who = "NPC"
+	if a == player
+		who = "player"
+	endif
+	String sex = "female"
+	if a.GetLeveledActorBase().GetSex() == 0
+		sex = "male"
+	endif
+	Print("bftest status: " + NameOf(a) + " (" + who + ", " + sex + ")")
+
+	int valid = sys.IsValidateFemaleActor(a)
+	bool tracked = a == player || StorageUtil.FormListFind(none, "FW.SavedNPCs", a) >= 0
+	if valid <= 0
+		Print("  cycle: BF does not cycle her (validation code " + valid + ")")
+	elseif !tracked
+		Print("  cycle: not tracked yet (BF picks her up on its next scan, or bftest phase adds her)")
+	else
+		int st = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+		float day = Utility.GetCurrentGameTime() - StorageUtil.GetFloatValue(a, "FW.StateEnterTime")
+		float span = sys.getStateDuration(st, a)
+		Print("  cycle: " + StateName(st) + " (phase " + st + "), day " + Fmt2(day) + " of " + Fmt2(span))
+	endif
+
+	String blood = "none"
+	if a.HasMagicEffect(Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect)
+		blood = "heavy"
+	elseif a.HasMagicEffect(Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect)
+		blood = "light"
+	endif
+	String cramps = "no"
+	if a.HasSpell(Game.GetFormFromFile(0x53C8, "BeeingFemale.esm"))
+		cramps = "yes"
+	endif
+	Print("  menstrual blood: " + blood + "; cramps: " + cramps + "; worn: " + HygieneWorn(a))
+
+	GlobalVariable menstruating = Game.GetFormFromFile(0x648BC, "BeeingFemale.esm") as GlobalVariable
+	Print("  MCM: menstrual blood " + OnOff(menstruating && menstruating.GetValueInt() == 1) + ", menstruation tattoos " + OnOff(sys.cfg.MenstruationTattoos))
+
+	String body = "not UBE"
+	if ctrl.IsUbeActor(a)
+		body = "UBE (the blood shader is painted for CBBE and does not show on her; the tattoo does)"
+	endif
+	if Game.GetModByName("SlaveTats.esp") == 255
+		Print("  tattoo: SlaveTats is not installed; body " + body)
+	else
+		String texture = AppliedMenstruationTexture(a)
+		if texture == ""
+			Print("  tattoo: off; body " + body)
+		else
+			Print("  tattoo: on, texture " + texture + "; body " + body)
+		endif
+	endif
+EndFunction
+
+; Casts the blood the way her cycle does (castMentrualBlood): the other
+; strength is dispelled first, so this also tests the light/heavy swap. Her
+; cycle is not touched, and the MCM "Menstrual blood" toggle is not asked: this
+; tests the effect itself.
+; params in YAML order: level
+Function Start(int level) Global
+	Actor a = Target()
+	Spell low = Game.GetFormFromFile(0x6EBC, "BeeingFemale.esm") as Spell
+	Spell high = Game.GetFormFromFile(0x6EBD, "BeeingFemale.esm") as Spell
+	FWController ctrl = Controller()
+	if !low || !high || !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	if !a.Is3DLoaded()
+		Print("bftest start: " + NameOf(a) + " is not loaded, nothing cast")
+		return
+	endif
+	String strength = "light"
+	if level > 0
+		strength = "heavy"
+		a.DispelSpell(low)
+		high.Cast(a, a)
+	else
+		a.DispelSpell(high)
+		low.Cast(a, a)
+	endif
+	Print("bftest start: " + strength + " menstrual blood cast on " + NameOf(a))
+	bool ube = ctrl.IsUbeActor(a)
+	if ube
+		Print("  UBE body: the blood shader is painted for CBBE and does not show on her; the menstruation tattoo is the blood you see")
+	endif
+
+	GlobalVariable menstruating = Game.GetFormFromFile(0x648BC, "BeeingFemale.esm") as GlobalVariable
+	if !menstruating || menstruating.GetValueInt() != 1
+		Print("  MCM 'Menstrual blood' is off: her cycle will not cast it again")
+	endif
+	if Game.GetModByName("SlaveTats.esp") == 255
+		Print("  SlaveTats is not installed: no tattoo")
+	elseif ctrl.MenstruationTattooWanted(a)
+		Print("  the tattoo goes on with the blood; bftest status shows it")
+	elseif ube
+		Print("  no tattoo: the UBE tattoo textures from BF UBE Support are not installed")
+	else
+		Print("  MCM 'Menstruation tattoos' is off: no tattoo")
+	endif
+EndFunction
+
+; Dispels both strengths, as the end of her period does. The tattoo is removed
+; by the effect's own OnEffectFinish, which waits one second of real time first,
+; and that wait does not run while the console is open.
+; params in YAML order: none
+Function Stop() Global
+	Actor a = Target()
+	Spell low = Game.GetFormFromFile(0x6EBC, "BeeingFemale.esm") as Spell
+	Spell high = Game.GetFormFromFile(0x6EBD, "BeeingFemale.esm") as Spell
+	if !low || !high
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	bool had = a.HasMagicEffect(Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect) || a.HasMagicEffect(Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect)
+	a.DispelSpell(low)
+	a.DispelSpell(high)
+	if had
+		Print("bftest stop: menstrual blood dispelled on " + NameOf(a) + "; the tattoo comes off about a second after the console closes")
+	else
+		Print("bftest stop: " + NameOf(a) + " had no menstrual blood; dispelled anyway")
+	endif
+EndFunction
+
+; Moves her menstrual cycle through FWController.ChangeState, the call the
+; MCM cheat page makes, so the phase's own enter and exit run: entering 3 adds
+; the cramps and her pad, leaving 3 takes the blood off. The blood itself comes
+; from her cycle's later ticks, at random; bftest start shows it at once.
+; Pregnancy is left alone: a pregnant woman is refused.
+; params in YAML order: phase
+Function Phase(int newPhase) Global
+	Actor a = Target()
+	FWSystem sys = System()
+	FWController ctrl = Controller()
+	if !sys || !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	if newPhase < 0 || newPhase > 3
+		Print("bftest phase: takes 0-3 (0 follicular, 1 ovulation, 2 luteal, 3 menstruation)")
+		return
+	endif
+	int valid = sys.IsValidateFemaleActor(a)
+	if valid <= 0
+		Print("bftest phase: BF does not cycle " + NameOf(a) + " (validation code " + valid + ")")
+		return
+	endif
+	int old = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if old > 3
+		Print("bftest phase: " + NameOf(a) + " is in " + StateName(old) + "; this moves the menstrual cycle only")
+		return
+	endif
+	ctrl.ChangeState(a, newPhase)
+	Print("bftest phase: " + NameOf(a) + " " + StateName(old) + " -> " + StateName(StorageUtil.GetIntValue(a, "FW.CurrentState", 0)))
+EndFunction
+
+; ---------------------------------------------------------------------------
+
+Actor Function Target() Global
+	Actor a = ConsoleUtil.GetSelectedReference() as Actor
+	if !a
+		a = Game.GetCurrentCrosshairRef() as Actor
+	endif
+	if !a
+		a = Game.GetPlayer()
+	endif
+	return a
+EndFunction
+
+FWSystem Function System() Global
+	return Game.GetFormFromFile(0xD62, "BeeingFemale.esm") as FWSystem
+EndFunction
+
+FWController Function Controller() Global
+	return Game.GetFormFromFile(0x182A, "BeeingFemale.esm") as FWController
+EndFunction
+
+Function Print(String msg) Global
+	MiscUtil.PrintConsole(msg)
+EndFunction
+
+String Function NameOf(Actor a) Global
+	return FWUtility.StringReplace(a.GetDisplayName(), "%", "pct")
+EndFunction
+
+String Function OnOff(bool b) Global
+	if b
+		return "on"
+	endif
+	return "off"
+EndFunction
+
+String Function StateName(int st) Global
+	if st == 0
+		return "Follicular"
+	elseif st == 1
+		return "Ovulation"
+	elseif st == 2
+		return "Luteal"
+	elseif st == 3
+		return "Menstruation"
+	elseif st == 4
+		return "Trimester 1"
+	elseif st == 5
+		return "Trimester 2"
+	elseif st == 6
+		return "Trimester 3"
+	elseif st == 7
+		return "Labor pains"
+	elseif st == 8
+		return "Recovery"
+	endif
+	return "state " + st
+EndFunction
+
+; two decimals without the float's six
+String Function Fmt2(float f) Global
+	String sign = ""
+	if f < 0.0
+		sign = "-"
+		f = 0.0 - f
+	endif
+	int hundredths = Math.Floor(f * 100.0 + 0.5)
+	int whole = hundredths / 100
+	int frac = hundredths - whole * 100
+	if frac < 10
+		return sign + whole + ".0" + frac
+	endif
+	return sign + whole + "." + frac
+EndFunction
+
+String Function HygieneWorn(Actor a) Global
+	if a.IsEquipped(Game.GetFormFromFile(0xAF61, "BeeingFemale.esm"))
+		return "pad"
+	elseif a.IsEquipped(Game.GetFormFromFile(0xAF62, "BeeingFemale.esm"))
+		return "bloody pad"
+	elseif a.IsEquipped(Game.GetFormFromFile(0x64358, "BeeingFemale.esm"))
+		return "tampon"
+	elseif a.IsEquipped(Game.GetFormFromFile(0x63DF5, "BeeingFemale.esm"))
+		return "bloody tampon"
+	endif
+	return "no pad or tampon"
+EndFunction
+
+; The texture of her applied "BF Menstruation" tattoo, "" when it is not on.
+; Only called with SlaveTats installed, which brings JContainers.
+String Function AppliedMenstruationTexture(Actor a) Global
+	int template = JValue.retain(JMap.object(), "BF_Test")
+	int matches = JValue.retain(JArray.object(), "BF_Test")
+	JMap.setStr(template, "section", "BF Menstruation")
+	JMap.setStr(template, "name", "Menstrual blood")
+	String texture = ""
+	if !SlaveTats.query_applied_tattoos(a, template, matches) && JArray.count(matches) > 0
+		texture = JMap.getStr(JArray.getObj(matches, 0), "texture")
+		if texture == ""
+			texture = "(none recorded)"
+		endif
+	endif
+	JValue.release(template)
+	JValue.release(matches)
+	return texture
+EndFunction

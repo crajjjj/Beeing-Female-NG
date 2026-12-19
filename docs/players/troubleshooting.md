@@ -196,6 +196,22 @@ Enable Papyrus logging (above), trigger a birth, then search `Papyrus.0.log` for
 
 Attach that with the items below.
 
+## Checking menstruation from the console
+
+With [ConsoleUtil Extended](https://www.nexusmods.com/skyrimspecialedition/mods/133569) installed, BF adds a `bftest` console command. It acts on the actor you left-click in the console, else the one under your crosshair, else yourself, and prints its answer in the console.
+
+```
+bftest status      her cycle phase and day, menstrual blood, pad or tampon, cramps, MCM toggles, tattoo
+bftest start       put light menstrual blood on her now (bftest start 1 = heavy); her cycle is not changed
+bftest stop        take the menstrual blood off her now
+bftest phase 3     move her cycle to a phase: 0 follicular, 1 ovulation, 2 luteal, 3 menstruation
+```
+
+- `start` shows the blood even when the MCM **Menstrual blood** option is off, but her cycle will not cast it again then; `status` shows both MCM toggles.
+- With SlaveTats and the MCM **Menstruation tattoos** option on, the "BF Menstruation" tattoo goes on with the blood (on a UBE body it does so with the option off too, see [UBE Bodies](tattoos.md#ube-bodies)). After `stop` it comes off about a second after you close the console.
+- On a UBE body the blood effect itself does not show, only the tattoo: `start` and `status` say so.
+- `phase 3` starts the period the normal way (cramps, her pad); the blood itself follows on her cycle's later updates, at random. Leaving phase 3 takes the blood off. A pregnant woman is refused: `phase` only moves the menstrual cycle.
+
 ## Reporting a problem
 
 When you report an issue, attach:

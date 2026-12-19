@@ -1,0 +1,37 @@
+# ConsoleUtil Extended (CUE) command config for Beeing Female NG's console test harness.
+# Requires: ConsoleUtil Extended  https://www.nexusmods.com/skyrimspecialedition/mods/133569
+# Drops into Data\SKSE\CustomConsole\ ; maps console subcommands onto the global
+# functions in BF_Test.psc. Output prints to the console.
+#
+# Target: the actor clicked in the console, else the one under the crosshair,
+# else the player.
+#
+# Usage:  BF_Test status        (alias)  bftest status
+version: 1
+name: BF_Test
+alias: bftest
+script: BF_Test
+help: Beeing Female NG console test harness (menstruation)
+subs:
+  - name: status
+    func: Status
+    help: Her cycle phase and day, menstrual blood, pad or tampon, cramps, the MCM toggles, and the BF Menstruation tattoo
+  - name: start
+    func: Start
+    help: Put the menstrual blood on her now (her cycle is not changed); the tattoo follows when its MCM toggle is on, and always on a UBE body
+    args:
+      - name: level
+        type: int
+        default: 0
+        help: 0 = light (default), 1 = heavy
+  - name: stop
+    func: Stop
+    help: Take the menstrual blood off her now; the tattoo comes off about a second after the console closes
+  - name: phase
+    func: Phase
+    help: Move her menstrual cycle to a phase - 0 follicular, 1 ovulation, 2 luteal, 3 menstruation (refused while pregnant)
+    args:
+      - name: phase
+        type: int
+        required: true
+        help: 0-3

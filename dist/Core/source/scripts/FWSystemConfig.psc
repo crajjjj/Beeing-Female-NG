@@ -122,6 +122,7 @@ bool property ChildrenGrowUpToAdult = false auto hidden
 bool property BabyTrackerTattoos = false auto hidden
 bool property SemenCircleTattoos = false auto hidden
 bool property WombTattoos = false auto hidden
+bool property MenstruationTattoos = false auto hidden
 ; Impregnation
 bool property ImpregnateActive = false auto hidden
 bool property ImpregnateHusband = true auto hidden
@@ -236,6 +237,7 @@ bool ChildrenGrowUpToAdultDef = false
 bool BabyTrackerTattoosDef = false
 bool SemenCircleTattoosDef = false
 bool WombTattoosDef = false
+bool MenstruationTattoosDef = false
 ; Impregnate
 bool ImpregnateActiveDef = false
 bool ImpregnateHusbandDef = true
@@ -886,6 +888,7 @@ function LoadProfile(string File)
 	BabyTrackerTattoos = JsonUtil.GetIntValue(s, "CHILDREN_BabyTrackerTattoos", FWUtility.SwitchInt(BabyTrackerTattoos,1,0))==1
 	SemenCircleTattoos = JsonUtil.GetIntValue(s, "CHILDREN_SemenCircleTattoos", FWUtility.SwitchInt(SemenCircleTattoos,1,0))==1
 	WombTattoos = JsonUtil.GetIntValue(s, "CHILDREN_WombTattoos", FWUtility.SwitchInt(WombTattoos,1,0))==1
+	MenstruationTattoos = JsonUtil.GetIntValue(s, "CHILDREN_MenstruationTattoos", FWUtility.SwitchInt(MenstruationTattoos,1,0))==1
 
 	; Impregnation
 	ImpregnateActive = JsonUtil.GetIntValue(s, "IMPREGNATE_NPC_Active", FWUtility.SwitchInt(ImpregnateActive,1,0))==1
@@ -1030,6 +1033,7 @@ string function SaveProfile(string FileName="")
 	JsonUtil.SetIntValue(s, "CHILDREN_BabyTrackerTattoos", FWUtility.SwitchInt(BabyTrackerTattoos,1,0))
 	JsonUtil.SetIntValue(s, "CHILDREN_SemenCircleTattoos", FWUtility.SwitchInt(SemenCircleTattoos,1,0))
 	JsonUtil.SetIntValue(s, "CHILDREN_WombTattoos", FWUtility.SwitchInt(WombTattoos,1,0))
+	JsonUtil.SetIntValue(s, "CHILDREN_MenstruationTattoos", FWUtility.SwitchInt(MenstruationTattoos,1,0))
 	
 	; Impregnation
 	JsonUtil.SetIntValue(s, "IMPREGNATE_NPC_Active", FWUtility.SwitchInt(ImpregnateActive,1,0))
@@ -2941,6 +2945,7 @@ Event OnPageReset(string page)
 		AddToggleOptionST("ToggleBabyTrackerTattoos","$FW_MENU_CHILDREN_BabyTrackerTattoos", BabyTrackerTattoos, OPTION_FLAG_NONE)
 		AddToggleOptionST("ToggleSemenCircleTattoos","$FW_MENU_CHILDREN_SemenCircleTattoos", SemenCircleTattoos, OPTION_FLAG_NONE)
 		AddToggleOptionST("ToggleWombTattoos","$FW_MENU_CHILDREN_WombTattoos", WombTattoos, OPTION_FLAG_NONE)
+		AddToggleOptionST("ToggleMenstruationTattoos","$FW_MENU_CHILDREN_MenstruationTattoos", MenstruationTattoos, OPTION_FLAG_NONE)
 		AddTextOptionST("RefreshTattoos", "$FW_MENU_CHILDREN_RefreshTattoos", "")
 
 		; Pick one child / carried baby item and grow or hatch it immediately
@@ -7589,6 +7594,25 @@ state ToggleWombTattoos
 	EndEvent
 endstate
 
+state ToggleMenstruationTattoos
+	Event OnSelectST()
+		MenstruationTattoos = !MenstruationTattoos
+		; on: shows at once if she is bleeding now; off: strips it
+		Controller.RefreshMenstruationTattoo(PlayerRef)
+		SetToggleOptionValueST(MenstruationTattoos)
+	EndEvent
+
+	Event OnDefaultST()
+		MenstruationTattoos = MenstruationTattoosDef
+		Controller.RefreshMenstruationTattoo(PlayerRef)
+		SetToggleOptionValueST(MenstruationTattoos)
+	EndEvent
+
+	Event OnHighlightST()
+		SetInfoText("$FW_MENUTXT_CHILDREN_MenstruationTattoos")
+	EndEvent
+endstate
+
 state RefreshTattoos
 	Event OnSelectST()
 		; Refresh makes reality match the toggles in both directions: re-apply
@@ -7610,6 +7634,7 @@ state RefreshTattoos
 		else
 			Controller.RemoveWombTattoo(PlayerRef)
 		endif
+		Controller.RefreshMenstruationTattoo(PlayerRef)
 		; The womb tattoo can also extend to tracked NPCs (Global_WombTattooNPCs):
 		; re-apply it to them when enabled, or strip it when the option was turned
 		; off - the cleanup path for overlays left on NPCs. (Player handled above.)
