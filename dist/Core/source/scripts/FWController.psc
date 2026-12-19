@@ -1465,6 +1465,30 @@ function UnlockTattoos()
 	tattooBusy = false
 endFunction
 
+; SlaveTats keeps its list of installed tattoos in the save and rebuilds it only
+; from its MCM ("Add/remove tattoos"), so a pack installed after the list was
+; built is not in it: BF Menstruation, new in 3.6.13, on every older save. When
+; one of BF's packs is on disk but not in the list, rebuild the list, once per
+; pack per save: a pack still missing afterwards (a broken JSON) is not worth a
+; rebuild on every blood start. A section is its pack's JSON name, except the womb's.
+string tattooListRebuiltFor = ""
+
+bool function RebuildSlaveTatsList(string section)
+	if StringUtil.Find(tattooListRebuiltFor, "|" + section + "|") >= 0
+		return false
+	endif
+	string pack = section
+	if section == "BF PW"
+		pack = "BF Womb tattoo"
+	endif
+	if !JContainers.fileExistsAtPath(SlaveTats.ROOT() + SlaveTats.PREFIX() + pack + ".json")
+		return false
+	endif
+	tattooListRebuiltFor = tattooListRebuiltFor + "|" + section + "|"
+	SlaveTats.compile_cache()
+	return true
+endFunction
+
 ; AddBFTattoo's body; the caller holds the tattoo lock.
 bool function AddBFTattooLocked(actor Woman, string section, string name)
 	int template = JValue.retain(JMap.object(), "BF_Tattoo")
@@ -1473,7 +1497,12 @@ bool function AddBFTattooLocked(actor Woman, string section, string name)
 	bool ok = false
 	JMap.setStr(template, "section", section)
 	JMap.setStr(template, "name", name)
-	if !SlaveTats.query_available_tattoos(template, matches) && JArray.count(matches) > 0
+	bool missing = SlaveTats.query_available_tattoos(template, matches) || JArray.count(matches) == 0
+	if missing && RebuildSlaveTatsList(section)
+		JArray.clear(matches)
+		missing = SlaveTats.query_available_tattoos(template, matches) || JArray.count(matches) == 0
+	endif
+	if !missing
 		; a copy: the entry in the matches belongs to SlaveTats' shared tattoo cache
 		tattoo = JValue.retain(JValue.shallowCopy(JArray.getObj(matches, 0)), "BF_Tattoo")
 		string texture = BFTattooTexture(Woman, JMap.getStr(tattoo, "texture"))

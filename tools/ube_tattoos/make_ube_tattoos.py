@@ -48,6 +48,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SLAVETATS = os.path.join(ROOT, r"dist\SlaveTats\textures\actors\Character\Slavetats")
 OUT = os.path.join(ROOT, r"dist\SlaveTatsUBE\textures\actors\Character\Slavetats\UBE")
 PACKS = ("BF Womb tattoo.json", "BabyTracker.json", "BF Menstruation.json")
+CORE_TEX = os.path.join(ROOT, r"dist\Core\textures\beeingFemale")
+# A UBE copy that carries more than its stock tattoo: the menstrual blood effect (a membrane
+# shader on VaginalBloodLow/High) is painted for the CBBE body and cannot show on a UBE body,
+# where the tattoo is the only blood. So that copy also gets the heavy effect's trickles down
+# the inner thighs, under the vulva splatter. On CBBE the effect draws them itself, so the
+# stock tattoo stays without. (texture -> (underlay, alpha gain))
+UNDERLAYS = {
+    "BF Menstruation\\Menstruation.dds": (os.path.join(CORE_TEX, "VaginalBloodHigh.dds"), 2.0),
+}
 SMOOTH_ITERS = 30          # Laplacian passes over the offset field
 UV_PASSES = int(os.environ.get("UV_PASSES", "30"))   # Taubin pass pairs over the matched UVs
 FADE = (3.0, 5.0)          # body units: full alpha below, none past (as check_ube_overlays)
@@ -163,6 +172,21 @@ class SmoothMapping:
         return out
 
 
+def with_underlay(src, underlay_path, gain):
+    """src over the underlay, the underlay's alpha times gain and its colour moved to src's
+    mean blood colour (per-texel shading kept), so the two read as one."""
+    h, w = src.shape[:2]
+    und = F.dds_to_rgba(underlay_path, max(h, w)).astype(np.float64)[:h, :w]
+    ua = np.clip(und[..., 3] * gain, 0, 255) / 255.0
+    sa = src[..., 3] / 255.0
+    sm, um = sa > 20 / 255.0, ua > 20 / 255.0
+    if sm.any() and um.any():
+        und[..., :3] *= src[sm, :3].mean(0) / np.maximum(und[um, :3].mean(0), 1.0)
+    a = sa + ua * (1 - sa)
+    rgb = (src[..., :3] * sa[..., None] + und[..., :3] * (ua * (1 - sa))[..., None]) / np.maximum(a, 1e-6)[..., None]
+    return np.concatenate([np.clip(rgb, 0, 255), (a * 255.0)[..., None]], -1)
+
+
 def dds_size(path):
     with open(path, "rb") as f:
         head = f.read(20)
@@ -205,6 +229,8 @@ def main():
             maps[size] = SmoothMapping(size)
         m = maps[size]
         src = F.dds_to_rgba(src_path)
+        if tex in UNDERLAYS:
+            src = with_underlay(src.astype(np.float64), *UNDERLAYS[tex])
         out = m.project(src)
         out = F.dilate(out, out[..., 3] > 0, max(8, size // 128))
         to_bc7(out, os.path.join(OUT, tex))

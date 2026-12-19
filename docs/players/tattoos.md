@@ -56,13 +56,15 @@ It follows the blood on every woman who shows it, NPCs included. That costs one 
 
 It is on by default. Turn it off with **MCM > Children > Menstruation Tattoo (SlaveTats)**.
 
+SlaveTats keeps its list of installed tattoos in your save and only refreshes it from its own MCM (**Add/remove tattoos**). When Beeing Female needs one of its tattoos that the list is missing, for example the Menstruation Tattoo on a save from before 3.6.13, it has SlaveTats rebuild the list once, so you do not have to.
+
 ## UBE Bodies
 
 UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them. Beeing Female ships a converted copy of every tattoo above: the installer's **UBE tattoo copies** option, on the page after the tattoo packs, which is ticked for you when `UBE_AllRace.esp` is in your load order. With it installed, Beeing Female puts the copy on every woman of a UBE race, the player and NPCs alike; everyone else keeps the stock tattoo.
 
 Planning to add UBE later? Tick **UBE tattoo copies** anyway: the copies do nothing until a UBE character uses them. If you installed without them, reinstall Beeing Female and tick the option. A tattoo that was already on a UBE character before the copies were there switches over the next time it changes. Press **Refresh Tattoos** to switch the player's at once.
 
-The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE copies installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. Without the copies she never gets it, since the stock texture would land on her shoulder. With the **Menstrual blood** option off nobody gets it.
+The menstrual blood effect is painted for the CBBE body and does not show on a UBE body at all. So with the UBE copies installed, a UBE woman gets the **Menstruation Tattoo** whenever she bleeds, even with its MCM option off: on her it is the only visible blood. Her copy also carries the trickles down the inner thighs that the blood effect draws on a CBBE body. Without the copies she never gets it, since the stock texture would land on her shoulder. With the **Menstrual blood** option off nobody gets it.
 
 ## Removing the Tattoos
 
