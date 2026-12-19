@@ -54,6 +54,8 @@ A blood splatter at the vulva, shown together with the menstrual blood effect (t
 
 It follows the blood on every woman who shows it, NPCs included. That costs one SlaveTats update when the blood starts and one when it ends, not one per cycle tick. With the MCM **Menstrual blood** option off there is no blood, so there is no tattoo either.
 
+It is on by default. Turn it off with **MCM > Children > Menstruation Tattoo (SlaveTats)**.
+
 ## UBE Bodies
 
 UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them. Beeing Female ships a converted copy of every tattoo above: the installer's **UBE tattoo copies** option, on the page after the tattoo packs, which is ticked for you when `UBE_AllRace.esp` is in your load order. With it installed, Beeing Female puts the copy on every woman of a UBE race, the player and NPCs alike; everyone else keeps the stock tattoo.

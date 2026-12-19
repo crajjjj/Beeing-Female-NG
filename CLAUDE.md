@@ -79,6 +79,7 @@ Script properties filled via the Creation Kit (CK) in the ESP/ESM must NOT be re
 - State function signatures must exactly match the empty-state definition.
 - Call `GotoState()` BEFORE external calls, not after (threading safety).
 - State transitions fire `OnEndState()` → change → `OnBeginState()`.
+- **At most 127 named states per script** (the VM's `namedStateCount` is 7 bits). Over that the engine rejects the whole script at link time: the Papyrus log says "overflowed the named state count field(s) while linking. The class is marked as invalid", every property read on it fails, and loading a save can crash. `FWSystemConfig` reached 128 in the first 3.6.13 build and is at 125 since the fix: give a new MCM option an option ID handled in `OptionIdSelect` / `OptionIdDefault` / `OptionIdHighlight`, not an `*OptionST` state. After compiling, run `python tools/pex_limits.py` (exit code 1 when a script is over a limit).
 
 ### Threading
 - Only one thread can run a script instance at a time. Any external call (including `Debug.Trace()`, property access on other objects) unlocks the script, allowing other threads in.
@@ -204,7 +205,7 @@ Profiles in `BeeingFemale/HUD/*.ini`, timing in Global Settings INI.
 
 ### 9. MCM Configuration (`FWSystemConfig`)
 
-10 pages: Settings, Cycle, Pregnancy, Impregnate, Male, Children, AddOn, Info, Cheat, System. All settings stored as SKSE-persistent properties.
+10 pages: Settings, Cycle, Pregnancy, Impregnate, Male, Children, AddOn, Info, Cheat, System. All settings stored as SKSE-persistent properties. Near the engine's 127 named-state limit: new options use option IDs, not states (see [States](#states)).
 
 ### 10. PMS Effects
 

@@ -51,6 +51,14 @@ int AddOnActiveActors = -1
 int[] UI_AddOnActors
 string[] UIS_AddOnActors
 int UI_AddOnActorsWarning
+
+; A script holds at most 127 named states (a 7-bit count in the engine's script
+; type info). At 128 the engine rejects the whole script, which broke every
+; setting in the first 3.6.13 build. This one is at 125: give a new option an
+; option ID handled in OptionIdSelect/Default/Highlight, not an *OptionST state.
+; tools/pex_limits.py prints the count.
+int UI_LacrimaTears = -1
+int UI_MenstruationTattoos = -1
 ;---------------------------------------------
 ; Element values
 ;---------------------------------------------
@@ -122,7 +130,7 @@ bool property ChildrenGrowUpToAdult = false auto hidden
 bool property BabyTrackerTattoos = false auto hidden
 bool property SemenCircleTattoos = false auto hidden
 bool property WombTattoos = false auto hidden
-bool property MenstruationTattoos = false auto hidden
+bool property MenstruationTattoos = true auto hidden
 bool property LacrimaTears = true auto hidden
 ; Impregnation
 bool property ImpregnateActive = false auto hidden
@@ -238,7 +246,7 @@ bool ChildrenGrowUpToAdultDef = false
 bool BabyTrackerTattoosDef = false
 bool SemenCircleTattoosDef = false
 bool WombTattoosDef = false
-bool MenstruationTattoosDef = false
+bool MenstruationTattoosDef = true
 bool LacrimaTearsDef = true
 ; Impregnate
 bool ImpregnateActiveDef = false
@@ -1541,6 +1549,16 @@ function Upgrade(int oldVersion, int newVersion)
 		endif
 		LoadBodyMorphProfile(BodyMorphProfile)
 	endif
+	if oldVersion<39
+		; 3.6.13 adds the menstruation tattoo and Lacrima toggles, both on by
+		; default. A save from before them may hold them zeroed (the <37 note above),
+		; and a save from the first 3.6.13 build keeps MenstruationTattoosDef = false
+		; over the new initializer, so all four are set outright.
+		MenstruationTattoosDef = true
+		MenstruationTattoos = true
+		LacrimaTearsDef = true
+		LacrimaTears = true
+	endif
 endFunction
 
 
@@ -2567,6 +2585,9 @@ endfunction
 
 int PageResetJobID=0
 Event OnPageReset(string page)
+	; option IDs from the last page render mean nothing on this one
+	UI_LacrimaTears = -1
+	UI_MenstruationTattoos = -1
 	RegisterForUpdate(10)
 	; Check if BeeingFemale is still loading
 	int LoadingStateSystem = FWUtility.SwitchInt(System==none, 255, System.LoadState)
@@ -2690,7 +2711,7 @@ Event OnPageReset(string page)
 		
 		; Check for animation
 		AddToggleOptionST("TogglePlayAnimations","$FW_MENU_SETTINGS_PlayAnimations", PlayAnimations, OPTION_FLAG_NONE)
-		AddToggleOptionST("ToggleLacrimaTears","$FW_MENU_SETTINGS_LacrimaTears", LacrimaTears, OPTION_FLAG_NONE)
+		UI_LacrimaTears = AddToggleOption("$FW_MENU_SETTINGS_LacrimaTears", LacrimaTears, OPTION_FLAG_NONE)
 		
 		AddToggleOptionST("ToggleImpregnateLoreFriendly","$FW_MENU_Impregnate_LoreFriendly", ImpregnateLoreFriendly, OPTION_FLAG_NONE)
 
@@ -2950,7 +2971,7 @@ Event OnPageReset(string page)
 		AddToggleOptionST("ToggleBabyTrackerTattoos","$FW_MENU_CHILDREN_BabyTrackerTattoos", BabyTrackerTattoos, OPTION_FLAG_NONE)
 		AddToggleOptionST("ToggleSemenCircleTattoos","$FW_MENU_CHILDREN_SemenCircleTattoos", SemenCircleTattoos, OPTION_FLAG_NONE)
 		AddToggleOptionST("ToggleWombTattoos","$FW_MENU_CHILDREN_WombTattoos", WombTattoos, OPTION_FLAG_NONE)
-		AddToggleOptionST("ToggleMenstruationTattoos","$FW_MENU_CHILDREN_MenstruationTattoos", MenstruationTattoos, OPTION_FLAG_NONE)
+		UI_MenstruationTattoos = AddToggleOption("$FW_MENU_CHILDREN_MenstruationTattoos", MenstruationTattoos, OPTION_FLAG_NONE)
 		AddTextOptionST("RefreshTattoos", "$FW_MENU_CHILDREN_RefreshTattoos", "")
 
 		; Pick one child / carried baby item and grow or hatch it immediately
@@ -4305,6 +4326,9 @@ endFunction
 
 
 Event OnOptionSelect(int option)
+	if OptionIdSelect(option)
+		return
+	endif
 	; The Player is male, and the user clicked on a female name the player came inside. Display the Female info window
 	If CurrentPage == Pages[FW_MENU_PAGE_Info] ; Info-Tab
 		If System.PlayerMale;/!=none/;
@@ -4530,6 +4554,9 @@ int function DrawCME2(int offset, string Header, string f, string phase, bool bI
 endFunction
 
 Event OnOptionHighlight(int option)
+	if OptionIdHighlight(option)
+		return
+	endif
 	if CurrentPage==Pages[FW_MENU_PAGE_AddOn]
 ;		if AddOnActiveRaces==-1 && AddOnActiveCME==-1 && AddOnActiveMisc==-1
 		if((AddOnActiveGlobal == -1) && (AddOnActiveRaces == -1) && (AddOnActiveCME == -1) && (AddOnActiveMisc == -1))
@@ -4627,6 +4654,9 @@ event OnOptionMenuAccept(int a_option, int a_index)
 endEvent
 
 event OnOptionDefault(int a_option)
+	if OptionIdDefault(a_option)
+		return
+	endif
 	if CurrentPage == Pages[FW_MENU_PAGE_System]
 		int index = UI_Compatible.Find(a_option)
 		if index>=0
@@ -4635,6 +4665,47 @@ event OnOptionDefault(int a_option)
 		endif
 	endif
 endEvent
+
+; the toggles that have an option ID instead of a state (see UI_LacrimaTears)
+bool function OptionIdSelect(int option)
+	if option == UI_LacrimaTears
+		LacrimaTears = !LacrimaTears
+		SetToggleOptionValue(option, LacrimaTears)
+	elseif option == UI_MenstruationTattoos
+		MenstruationTattoos = !MenstruationTattoos
+		; on: shows at once if she is bleeding now; off: strips it
+		Controller.RefreshMenstruationTattoo(PlayerRef)
+		SetToggleOptionValue(option, MenstruationTattoos)
+	else
+		return false
+	endif
+	return true
+endFunction
+
+bool function OptionIdDefault(int option)
+	if option == UI_LacrimaTears
+		LacrimaTears = LacrimaTearsDef
+		SetToggleOptionValue(option, LacrimaTears)
+	elseif option == UI_MenstruationTattoos
+		MenstruationTattoos = MenstruationTattoosDef
+		Controller.RefreshMenstruationTattoo(PlayerRef)
+		SetToggleOptionValue(option, MenstruationTattoos)
+	else
+		return false
+	endif
+	return true
+endFunction
+
+bool function OptionIdHighlight(int option)
+	if option == UI_LacrimaTears
+		SetInfoText("$FW_MENUTXT_SETTINGS_LacrimaTears")
+	elseif option == UI_MenstruationTattoos
+		SetInfoText("$FW_MENUTXT_CHILDREN_MenstruationTattoos")
+	else
+		return false
+	endif
+	return true
+endFunction
 
 
 
@@ -6992,22 +7063,6 @@ State TogglePlayAnimations
 	EndEvent
 EndState
 
-State ToggleLacrimaTears
-	Event OnSelectST()
-		LacrimaTears = !LacrimaTears
-		SetToggleOptionValueST(LacrimaTears)
-	EndEvent
-
-	Event OnDefaultST()
-		LacrimaTears = LacrimaTearsDef
-		SetToggleOptionValueST(LacrimaTears)
-	EndEvent
-
-	Event OnHighlightST()
-		SetInfoText("$FW_MENUTXT_SETTINGS_LacrimaTears")
-	EndEvent
-EndState
-
 State ToggleNPCBleeding
 	Event OnSelectST()
 		NPCMenstruationBlood = (! NPCMenstruationBlood)
@@ -7306,36 +7361,6 @@ state ToggleBellyScale
 endstate
 
 
-state ToggleShowChildFinder
-	Event OnSelectST()
-		if ChildFinder.IsObjectiveDisplayed(1);/==true/;
-			ChildFinder.SetStage(0)
-			ChildFinder.SetObjectiveDisplayed(1,false)
-			ChildFinder.SetActive(false)
-			System.Stop()
-			SetToggleOptionValueST(false)
-		else
-			ChildFinder.SetActive(true)
-			ChildFinder.Start()
-			ChildFinder.Reset()
-			ChildFinder.SetStage(1)
-			ChildFinder.SetObjectiveDisplayed(1,true)
-			SetToggleOptionValueST(true)
-		endif
-	EndEvent
-	
-	Event OnDefaultST()
-		ChildFinder.SetObjectiveDisplayed(1,false)
-		ChildFinder.SetActive(false)
-		System.Stop()
-		SetToggleOptionValueST(false)
-	EndEvent
-	
-	Event OnHighlightST()
-		SetInfoText("$FW_MENUTXT_SETTINGS_ChildFinder")
-	EndEvent
-endstate
-
 state ToggleUpdateInterval
 	Event OnSelectST()
 		UpdateIntervalEnabled = (! UpdateIntervalEnabled)
@@ -7612,25 +7637,6 @@ state ToggleWombTattoos
 
 	Event OnHighlightST()
 		SetInfoText("$FW_MENUTXT_CHILDREN_WombTattoos")
-	EndEvent
-endstate
-
-state ToggleMenstruationTattoos
-	Event OnSelectST()
-		MenstruationTattoos = !MenstruationTattoos
-		; on: shows at once if she is bleeding now; off: strips it
-		Controller.RefreshMenstruationTattoo(PlayerRef)
-		SetToggleOptionValueST(MenstruationTattoos)
-	EndEvent
-
-	Event OnDefaultST()
-		MenstruationTattoos = MenstruationTattoosDef
-		Controller.RefreshMenstruationTattoo(PlayerRef)
-		SetToggleOptionValueST(MenstruationTattoos)
-	EndEvent
-
-	Event OnHighlightST()
-		SetInfoText("$FW_MENUTXT_CHILDREN_MenstruationTattoos")
 	EndEvent
 endstate
 
