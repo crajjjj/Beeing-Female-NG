@@ -59,7 +59,7 @@ Function Status() Global
 
 	String body = "not UBE"
 	if ctrl.IsUbeActor(a)
-		body = "UBE (the blood shader is painted for CBBE and does not show on her; the tattoo does)"
+		body = "UBE (the blood shader is painted for CBBE and does not show on her)"
 	endif
 	if Game.GetModByName("SlaveTats.esp") == 255
 		Print("  tattoo: SlaveTats is not installed; body " + body)
@@ -75,8 +75,8 @@ EndFunction
 
 ; Casts the blood the way her cycle does (castMentrualBlood): the other
 ; strength is dispelled first, so this also tests the light/heavy swap. Her
-; cycle is not touched, and the MCM "Menstrual blood" toggle is not asked: this
-; tests the effect itself.
+; cycle is not touched, and the MCM "Menstrual blood" toggle is not asked for the
+; cast: this tests the effect itself. The tattoo still follows that toggle.
 ; params in YAML order: level
 Function Start(int level) Global
 	Actor a = Target()
@@ -103,20 +103,21 @@ Function Start(int level) Global
 	Print("bftest start: " + strength + " menstrual blood cast on " + NameOf(a))
 	bool ube = ctrl.IsUbeActor(a)
 	if ube
-		Print("  UBE body: the blood shader is painted for CBBE and does not show on her; the menstruation tattoo is the blood you see")
+		Print("  UBE body: the blood shader is painted for CBBE and does not show on her")
 	endif
 
 	GlobalVariable menstruating = Game.GetFormFromFile(0x648BC, "BeeingFemale.esm") as GlobalVariable
-	if !menstruating || menstruating.GetValueInt() != 1
-		Print("  MCM 'Menstrual blood' is off: her cycle will not cast it again")
+	bool bloodOn = menstruating && menstruating.GetValueInt() == 1
+	if !bloodOn
+		Print("  MCM 'Menstrual blood' is off: her cycle will not cast it again, and no tattoo")
 	endif
 	if Game.GetModByName("SlaveTats.esp") == 255
 		Print("  SlaveTats is not installed: no tattoo")
 	elseif ctrl.MenstruationTattooWanted(a)
 		Print("  the tattoo goes on with the blood; bftest status shows it")
-	elseif ube
+	elseif bloodOn && ube
 		Print("  no tattoo: the UBE tattoo textures are not installed (reinstall BF and tick UBE tattoo copies)")
-	else
+	elseif bloodOn
 		Print("  MCM 'Menstruation tattoos' is off: no tattoo")
 	endif
 EndFunction
@@ -129,11 +130,12 @@ Function Stop() Global
 	Actor a = Target()
 	Spell low = Game.GetFormFromFile(0x6EBC, "BeeingFemale.esm") as Spell
 	Spell high = Game.GetFormFromFile(0x6EBD, "BeeingFemale.esm") as Spell
-	if !low || !high
+	FWController ctrl = Controller()
+	if !low || !high || !ctrl
 		Print("bftest: BeeingFemale.esm is not loaded")
 		return
 	endif
-	bool had = a.HasMagicEffect(Game.GetFormFromFile(0x6EBA, "BeeingFemale.esm") as MagicEffect) || a.HasMagicEffect(Game.GetFormFromFile(0x6EBB, "BeeingFemale.esm") as MagicEffect)
+	bool had = ctrl.HasMenstrualBlood(a)
 	a.DispelSpell(low)
 	a.DispelSpell(high)
 	if had

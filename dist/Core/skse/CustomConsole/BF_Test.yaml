@@ -18,7 +18,7 @@ subs:
     help: Her cycle phase and day, menstrual blood, pad or tampon, cramps, the MCM toggles, and the BF Menstruation tattoo
   - name: start
     func: Start
-    help: Put the menstrual blood on her now (her cycle is not changed); the tattoo follows when its MCM toggle is on, and always on a UBE body
+    help: Put the menstrual blood on her now (her cycle is not changed); the tattoo follows when its MCM toggle is on, and on a UBE body with the UBE tattoo copies installed
     args:
       - name: level
         type: int

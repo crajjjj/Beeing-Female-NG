@@ -218,11 +218,14 @@
 				<group name="SlaveTats Tattoo Packs" type="SelectAny">
 					<plugins order="Explicit">
 						<plugin name="Womb &amp; Birth-count tattoos">
-							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) the BabyTracker tattoos (birth-count tally and semen circle) and the Menstruation tattoo (a blood splatter shown together with the menstrual blood effect). Enable the matching toggles on the MCM Children page after install. For UBE bodies, also tick UBE tattoo copies below. Requires SlaveTats; safe to skip if you do not use it.</description>
+							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) the BabyTracker tattoos (birth-count tally and semen circle) and the Menstruation tattoo (a blood splatter shown together with the menstrual blood effect). Enable the matching toggles on the MCM Children page after install. UBE copies of these tattoos are offered on the next page. Requires SlaveTats; safe to skip if you do not use it.</description>
 							<image path="Fomod_resources\fw.jpg" />
 							<files>
 								<folder source="SlaveTats" destination="" priority="0" />
 							</files>
+							<conditionFlags>
+								<flag name="bf_slavetats">On</flag>
+							</conditionFlags>
 							<typeDescriptor>
 								<dependencyType>
 									<defaultType name="Optional"/>
@@ -237,8 +240,20 @@
 								</dependencyType>
 							</typeDescriptor>
 						</plugin>
+					</plugins>
+				</group>
+			</optionalFileGroups>
+		</installStep>
+		<!-- only after the tattoo packs were ticked: the copies are of nothing without them -->
+		<installStep name="Step 5">
+			<visible>
+				<flagDependency flag="bf_slavetats" value="On"/>
+			</visible>
+			<optionalFileGroups order="Explicit">
+				<group name="UBE Tattoos" type="SelectAny">
+					<plugins order="Explicit">
 						<plugin name="UBE tattoo copies">
-							<description>UBE copies of the tattoo packs above. UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them; BF puts these copies on characters of a UBE race and keeps the stock tattoos for everyone else. The menstrual blood effect does not show on a UBE body, so with these copies a UBE woman wears the Menstruation tattoo whenever she bleeds. Ticked for you when UBE_AllRace.esp is in your load order. Planning to add UBE later? Tick it now: the copies do nothing until a UBE character uses them. Needs the tattoo packs above. The files sit at textures\actors\character\slavetats\UBE\, the same paths other UBE conversion packs use, so whichever your mod manager places higher is the one shown.</description>
+							<description>UBE copies of the tattoo packs you ticked. UBE bodies have their own texture layout, so the stock tattoos land in the wrong place on them; BF puts these copies on characters of a UBE race and keeps the stock tattoos for everyone else. The menstrual blood effect does not show on a UBE body, so with these copies a UBE woman wears the Menstruation tattoo whenever she bleeds. Ticked for you when UBE_AllRace.esp is in your load order. Planning to add UBE later? Tick it now: the copies do nothing until a UBE character uses them. The files sit at textures\actors\character\slavetats\UBE\, the same paths other UBE conversion packs use, so whichever your mod manager places higher is the one shown.</description>
 							<image path="Fomod_resources\fw.jpg" />
 							<files>
 								<folder source="SlaveTatsUBE" destination="" priority="0" />

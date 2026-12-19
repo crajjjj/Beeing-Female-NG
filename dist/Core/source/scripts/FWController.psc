@@ -1427,6 +1427,42 @@ endFunction
 ; either texture. Callers check that SlaveTats is installed, and SlaveTats needs
 ; JContainers, so the JContainers calls here always resolve.
 bool function AddBFTattoo(actor Woman, string section, string name)
+	LockTattoos()
+	bool ok = AddBFTattooLocked(Woman, section, name)
+	UnlockTattoos()
+	return ok
+endFunction
+
+function RemoveBFTattoo(actor Woman, string section, string name)
+	LockTattoos()
+	SlaveTats.simple_remove_tattoo(Woman, section, name, true, true)
+	UnlockTattoos()
+endFunction
+
+; BF changes tattoos from more than one thread: the cycle tick (womb, semen
+; circle) and the blood effects (menstruation) can reach the same woman at once.
+; Classic SlaveTats has no lock of its own (two adds can take the same slot), and
+; on SlaveTatsNG 0.9.4+ a sync asked for while another add for her is queued is
+; dropped, leaving that caller waiting forever. So BF's own SlaveTats calls take
+; turns. Capped: a flag a save caught set, or a call that never returns, holds
+; the next caller about 10 s once, never for good.
+bool tattooBusy = false
+
+function LockTattoos()
+	int tries = 0
+	while tattooBusy && tries < 100
+		Utility.Wait(0.1)
+		tries += 1
+	endWhile
+	tattooBusy = true
+endFunction
+
+function UnlockTattoos()
+	tattooBusy = false
+endFunction
+
+; AddBFTattoo's body; the caller holds the tattoo lock.
+bool function AddBFTattooLocked(actor Woman, string section, string name)
 	int template = JValue.retain(JMap.object(), "BF_Tattoo")
 	int matches = JValue.retain(JArray.object(), "BF_Tattoo")
 	int tattoo = 0
@@ -1442,13 +1478,16 @@ bool function AddBFTattoo(actor Woman, string section, string name)
 		JMap.setFlt(tattoo, "invertedAlpha", 0.0)
 		JArray.clear(matches)
 		if !SlaveTats.query_applied_tattoos(Woman, template, matches)
-			int applied = JArray.getObj(matches, 0)
-			if applied && JMap.getStr(applied, "texture") == texture
+			int count = JArray.count(matches)
+			if count == 1 && JMap.getStr(JArray.getObj(matches, 0), "texture") == texture
 				ok = true
 			else
-				if applied
-					SlaveTats.remove_tattoos(Woman, applied, true, true)
+				if count > 0
+					; by section and name: the other texture and any duplicate alike
+					SlaveTats.remove_tattoos(Woman, template, true, true)
 				endif
+				; SlaveTatsNG 0.9.4+ add_tattoo is latent and returns once its task
+				; ran, so the sync below gets a task of its own
 				ok = !SlaveTats.add_tattoo(Woman, tattoo, -1, false, true)
 				SlaveTats.synchronize_tattoos(Woman, true)
 			endif
@@ -1481,7 +1520,8 @@ string function BFTattooTexture(actor Woman, string texture)
 endFunction
 
 ; True when her race comes from UBE_AllRace.esp, tested by the race's load-order
-; index, so new UBE races need no change here. It is not ESL-flagged as shipped;
+; index, so a race added to that plugin needs no change here. A UBE-bodied race
+; from another plugin counts as CBBE. It is not ESL-flagged as shipped;
 ; a user who flags it gets the light-plugin test.
 bool function IsUbeActor(actor Woman)
 	if !Woman
@@ -1545,12 +1585,12 @@ function RemoveBabyTrackerTattoos(actor Mother)
 	if Game.GetModByName("SlaveTats.esp") == 255
 		return
 	endif
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby1", true, true)
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby2", true, true)
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby3", true, true)
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby4", true, true)
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby8", true, true)
-	SlaveTats.simple_remove_tattoo(Mother, "BabyTracker", "Babytracker_baby12", true, true)
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby1")
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby2")
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby3")
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby4")
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby8")
+	RemoveBFTattoo(Mother, "BabyTracker", "Babytracker_baby12")
 endFunction
 
 ; BabyTracker semen circle tattoo — regular when cum inside, hearts when conception chance
@@ -1598,9 +1638,9 @@ function ApplySemenCircleTattoo(actor Woman, bool force = false)
 	endif
 	; State changed — update tattoos
 	if current == 1
-		SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_semen", true, true)
+		RemoveBFTattoo(Woman, "BabyTracker", "Babytracker_semen")
 	elseif current == 2
-		SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle", true, true)
+		RemoveBFTattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle")
 	endif
 	if desired == 1
 		AddBFTattoo(Woman, "BabyTracker", "Babytracker_semen")
@@ -1617,8 +1657,8 @@ function RemoveSemenCircleTattoo(actor Woman)
 	if Game.GetModByName("SlaveTats.esp") == 255
 		return
 	endif
-	SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_semen", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle", true, true)
+	RemoveBFTattoo(Woman, "BabyTracker", "Babytracker_semen")
+	RemoveBFTattoo(Woman, "BabyTracker", "Babytracker_hearts semen sircle")
 	StorageUtil.SetIntValue(Woman, "FW.SemenTattooState", 0)
 endFunction
 
@@ -1634,21 +1674,25 @@ function ApplyMenstruationTattoo(actor Woman)
 	AddBFTattoo(Woman, "BF Menstruation", "Menstrual blood")
 endFunction
 
-; Whether she shows the tattoo while she bleeds: with the MCM toggle on, or on
-; a UBE body whatever the toggle says. The blood shader's textures are painted
-; for the CBBE body layout and do not show on a UBE body, so there the tattoo is
-; the only visible blood. Without the toggle it goes on only when the UBE copy
-; is installed (BFTattooTexture swaps the path): the stock texture would land on
-; her shoulder. The path repeats "BF Menstruation.json".
+; Whether she shows the tattoo while she bleeds. Never with the MCM "Menstrual
+; blood" option off (the blood after a birth is cast either way). On a UBE body:
+; whenever the UBE copy is installed, whatever the tattoo toggle says, since the
+; blood shader's textures are painted for the CBBE body layout and do not show
+; there, so the tattoo is the only visible blood; never without the copy, since
+; the stock texture would land on her shoulder. Anyone else: the tattoo toggle.
+; The path repeats "BF Menstruation.json".
 bool function MenstruationTattooWanted(actor Woman)
 	if !Woman || Game.GetModByName("SlaveTats.esp") == 255
 		return false
 	endif
-	if cfg.MenstruationTattoos
-		return true
+	if cfg.GlobalMenstruating.GetValueInt() != 1
+		return false
 	endif
-	string stock = "BF Menstruation\\Menstruation.dds"
-	return BFTattooTexture(Woman, stock) != stock
+	if IsUbeActor(Woman)
+		string stock = "BF Menstruation\\Menstruation.dds"
+		return BFTattooTexture(Woman, stock) != stock
+	endif
+	return cfg.MenstruationTattoos
 endFunction
 
 function RemoveMenstruationTattoo(actor Woman)
@@ -1658,7 +1702,21 @@ function RemoveMenstruationTattoo(actor Woman)
 	if Game.GetModByName("SlaveTats.esp") == 255
 		return
 	endif
-	SlaveTats.simple_remove_tattoo(Woman, "BF Menstruation", "Menstrual blood", true, true)
+	RemoveBFTattoo(Woman, "BF Menstruation", "Menstrual blood")
+endFunction
+
+; FWEffectMenstruationBlood.OnEffectFinish: the blood check and the remove share
+; one hold of the tattoo lock, so a blood effect that starts meanwhile is either
+; seen here or adds its tattoo after this remove, never before it.
+function RemoveMenstruationTattooIfNoBlood(actor Woman)
+	if !Woman || Game.GetModByName("SlaveTats.esp") == 255
+		return
+	endif
+	LockTattoos()
+	if !HasMenstrualBlood(Woman)
+		SlaveTats.simple_remove_tattoo(Woman, "BF Menstruation", "Menstrual blood", true, true)
+	endif
+	UnlockTattoos()
 endFunction
 
 ; True while she shows menstrual blood (_BFAbilityEffectVaginalBleedingLow/High).
@@ -1672,13 +1730,19 @@ bool function HasMenstrualBlood(actor Woman)
 	return (bloodLow && Woman.HasMagicEffect(bloodLow)) || (bloodHigh && Woman.HasMagicEffect(bloodHigh))
 endFunction
 
-; MCM toggle and Refresh: make her tattoo match the toggle (or her UBE body) and her blood
+; MCM toggles and Refresh: make her tattoo match the toggles, her body and her
+; blood, checked and changed under one hold of the tattoo lock
 function RefreshMenstruationTattoo(actor Woman)
-	if HasMenstrualBlood(Woman) && MenstruationTattooWanted(Woman)
-		ApplyMenstruationTattoo(Woman)
-	else
-		RemoveMenstruationTattoo(Woman)
+	if !Woman || Game.GetModByName("SlaveTats.esp") == 255
+		return
 	endif
+	LockTattoos()
+	if HasMenstrualBlood(Woman) && MenstruationTattooWanted(Woman)
+		AddBFTattooLocked(Woman, "BF Menstruation", "Menstrual blood")
+	else
+		SlaveTats.simple_remove_tattoo(Woman, "BF Menstruation", "Menstrual blood", true, true)
+	endif
+	UnlockTattoos()
 endFunction
 
 ; "BF Womb tattoo" SlaveTats pack integration (section "BF PW") - a single
@@ -1710,7 +1774,7 @@ function ApplyWombTattoo(actor Woman, bool force = false)
 		return
 	endif
 	if current != ""
-		SlaveTats.simple_remove_tattoo(Woman, "BF PW", current, true, true)
+		RemoveBFTattoo(Woman, "BF PW", current)
 	endif
 	if desired != ""
 		AddBFTattoo(Woman, "BF PW", desired)
@@ -1790,23 +1854,23 @@ function RemoveWombTattoo(actor Woman)
 	; interrupted swap, racing update paths), a targeted remove misses the
 	; orphaned overlay and SlaveTats re-applies it on every game load. A remove
 	; of a name that is not applied is query-only; only real removals synchronize.
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW normal", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW normal semen(3)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW normal semen(9)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW normal semen(full)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Ovulation", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Ovulation semen(3)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Ovulation semen(11)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Ovulation semen(full)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Ovulation semen(full2)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW fertilization", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Baby(phase1)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Baby(phase2)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Baby(phase3)", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW 2Babies", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW 3Babies", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW 4Babies", true, true)
-	SlaveTats.simple_remove_tattoo(Woman, "BF PW", "PW Birth", true, true)
+	RemoveBFTattoo(Woman, "BF PW", "PW normal")
+	RemoveBFTattoo(Woman, "BF PW", "PW normal semen(3)")
+	RemoveBFTattoo(Woman, "BF PW", "PW normal semen(9)")
+	RemoveBFTattoo(Woman, "BF PW", "PW normal semen(full)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Ovulation")
+	RemoveBFTattoo(Woman, "BF PW", "PW Ovulation semen(3)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Ovulation semen(11)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Ovulation semen(full)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Ovulation semen(full2)")
+	RemoveBFTattoo(Woman, "BF PW", "PW fertilization")
+	RemoveBFTattoo(Woman, "BF PW", "PW Baby(phase1)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Baby(phase2)")
+	RemoveBFTattoo(Woman, "BF PW", "PW Baby(phase3)")
+	RemoveBFTattoo(Woman, "BF PW", "PW 2Babies")
+	RemoveBFTattoo(Woman, "BF PW", "PW 3Babies")
+	RemoveBFTattoo(Woman, "BF PW", "PW 4Babies")
+	RemoveBFTattoo(Woman, "BF PW", "PW Birth")
 	StorageUtil.UnsetStringValue(Woman, "FW.WombTattooState")
 endFunction
 

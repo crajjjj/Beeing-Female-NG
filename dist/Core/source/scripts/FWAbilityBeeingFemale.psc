@@ -3353,6 +3353,11 @@ state Replanish_State
 		FWUtility.ActorRemoveSpell(ActorRef,Effect_Nachwehen)
 		FWUtility.ActorRemoveSpell(ActorRef,FeverSpell)
 		FWUtility.ActorRemoveSpell(ActorRef,InfectionSpell)
+		; the birth's blood is cast for a day of real time: it ends with recovery,
+		; not in the next cycle (and takes the menstruation tattoo with it)
+		ActorRef.DispelSpell(Effect_VaginalBloodLow)
+		ActorRef.DispelSpell(Effect_VaginalBloodHigh)
+		ActorRef.DispelSpell(Effect_VaginalBloodBig)
 		ResetBelly()
 		Controller.setAutoFlag(ActorRef)
 	endFunction
