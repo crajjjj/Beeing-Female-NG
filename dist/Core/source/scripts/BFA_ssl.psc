@@ -84,8 +84,11 @@ function OnGiveBirthStart(actor Mother)
 	endif
 endfunction
 
+; SexLab, not bSexLab: OnGameLoad clears bSexLab for ~5 s, and a birth restored
+; from a save can end inside that window. The property keeps its value across
+; the load, so the mother still leaves the faction OnGiveBirthStart put her in.
 function OnGiveBirthEnd(actor Mother)
-	if bSexLab;/==true/;
+	if SexLab && Mother
 		Mother.RemoveFromFaction(SexLab.AnimatingFaction)
 	endif
 endfunction
