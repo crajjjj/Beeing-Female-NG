@@ -167,6 +167,7 @@ function OnUpdateGameTime()
 			painStrength = 15
 		endif
 		System.Mimik(ActorRef, "Pained", painStrength) ; grimace
+		System.Tears(ActorRef, painStrength / 100.0, 15.0) ; and tears, as strong as the grimace
 		Utility.Wait(Utility.RandomFloat(3.0, 4.0))     ; hold 3-4s
 		; relax only if it's still an opening contraction; if the push began during the
 		; wait, leave the face to GiveBirth rather than wiping it.

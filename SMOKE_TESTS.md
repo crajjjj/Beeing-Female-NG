@@ -244,6 +244,7 @@ Pre-release checklist. Each scenario should be verified in-game or by code inspe
 | 18.5 | P2 | Emitted `BeeingFemaleLabor` | Args correct, fires at start of `GiveBirth` (before child spawning loop) | FWController |
 | 18.8 | P1 | `AddSperm` with invalid male donor | Mod event with a mannequin/dead/forbidden donor is rejected (`validateM2>0`); previously any negative validation code passed as truthy and stored sperm | FWSystem `onBeeingFemaleCommand` |
 | 18.6 | P2 | External `BeeingFemale` → `AddFertility` | Raw Gate 2 boost added via `AddFertility`; does NOT touch the per-cycle fertile flag; capped at 8 | FWController `AddFertility`, FWSystem |
+| 18.9 | P2 | Sent `Lacrima_Cry` (tears, Lacrima 0.5.0+) | With Lacrima: an early-labor contraction (state 7, before the push) cries 15 s at the grimace strength (0.15-0.7); GiveBirth cries 0.9 for 60 s at the push (PCBirth scene too), 1.0 for 45 s per baby, then 0.4 for 20 s with the relieved face; a miscarriage cries 1.0 for 60 s. MCM Settings "Tears (Lacrima)" off, or an actor without 3D: no event. Without Lacrima nothing happens and nothing logs | FWSystem `Tears`, FWLaborPainsBase, FWController `GiveBirth`, FWAbilityBeeingFemale, FWSystemConfig |
 | 18.7 | P2 | External `BeeingFemale` → `DrinkFertilityTonic` | Routes through `ApplyFertilityTonic`: numArg <3.5 = mild (boost + one Gate 1 nudge), ≥3.5 = potent (boost + forces this cycle fertile) — parity with the in-game potion | FWController `ApplyFertilityTonic`, FWSystem |
 
 ## 19. SPID Item Distribution

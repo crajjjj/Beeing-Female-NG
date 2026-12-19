@@ -38,6 +38,10 @@ _BF_FertilityTonicPotent
 
 A parasite pregnancy from the Estrus family takes over. On the woman's next cycle update Beeing Female notices it: a Beeing Female pregnancy she was carrying ends in a miscarriage, and her cycle (and its own belly scaling) is held in a "Pregnant by chaurus" state for as long as the Estrus pregnancy lasts. She cannot conceive during that time, and the effects of the phase she was in (cramps, ovulation pain and arousal, PMS, afterpains, fever, infection) are cleared. Once it is over, her cycle restarts with menstruation. The three legacy plugins are read through their forms; **Estrus Unified** (the merged mod with a DLL, 1.1+) is read through its API and behaves the same way. The MCM's Compatibility page shows which of the four was found (Estrus Unified only when its DLL answers too).
 
+### Lacrima
+
+With Lacrima 0.5.0 or newer installed, women cry in labor: with each early contraction (as hard as her grimace), through the push and each baby's delivery, easing off once the babies are born, and after a miscarriage. Beeing Female only sends Lacrima's own event, so nothing changes without Lacrima. Turn it off with **MCM > Settings > Tears (Lacrima)**.
+
 ## Optional Patches (FOMOD Installer)
 
 The installer offers ready-made patches that hook other mods to Beeing Female. Select them only when you use the mod in question:

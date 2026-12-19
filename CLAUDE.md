@@ -240,6 +240,8 @@ Profiles in `BeeingFemale/HUD/*.ini`, timing in Global Settings INI.
 
 **Emits:** `BeeingFemaleConception(Mother, ChildCount, Father0-2)`, `BeeingFemaleLabor(Mother, ChildCount, Father0-2)`
 
+**Sends to Lacrima (3.6.13+):** `Lacrima_Cry` on the woman (strArg seconds, numArg intensity) from `FWSystem.Tears`: early-labor contractions (`FWLaborPainsBase`), the push and each baby (`FWController.GiveBirth`), a miscarriage (`FWAbilityBeeingFemale`). No compile or load dependency; MCM Settings toggle `LacrimaTears` (JSON `GENERAL_LacrimaTears`).
+
 ## StorageUtil Keys (prefix `FW.`)
 
 **Per-actor (mother):** `CurrentState`, `StateEnterTime`, `NumChilds`, `UnbornHealth`, `ChildFather`/`ChildFatherRace` (FormList), `SpermName`/`SpermAmount`/`SpermTime`/`SpermRace`, `Contraception`, `Abortus`, `Flags`

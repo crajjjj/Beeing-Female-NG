@@ -1225,6 +1225,8 @@ function GiveBirth(actor Mother)
 		Utility.Wait(3*IntervalLaborScale)
 	endif
 
+	; she cries through the push, PCBirth's scene included (Lacrima, see FWSystem.Tears)
+	System.Tears(Mother, 0.9, 60.0)
 	if !pcbScene
 		System.Mimik(Mother, "Pained", 90)
 		System.PlayPainSound(Mother, 40)
@@ -1241,6 +1243,7 @@ function GiveBirth(actor Mother)
 
 	while NumChilds > 0
 		NumChilds -= 1
+		System.Tears(Mother, 1.0, 45.0) ; each baby's push, hardest
 		if !pcbScene
 		Utility.Wait(4*IntervalBabyScale)
 
@@ -1334,6 +1337,7 @@ function GiveBirth(actor Mother)
 		endif
 	endWhile
 	System.Mimik(Mother, "Happy", 80)
+	System.Tears(Mother, 0.4, 20.0) ; relief: the crying eases off
 	
 	StorageUtil.UnsetFloatValue(Mother,"FW.UnbornHealth")
 	FWUtility.ClearChildFathers(Mother)

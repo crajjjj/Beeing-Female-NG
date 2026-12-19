@@ -123,6 +123,7 @@ bool property BabyTrackerTattoos = false auto hidden
 bool property SemenCircleTattoos = false auto hidden
 bool property WombTattoos = false auto hidden
 bool property MenstruationTattoos = false auto hidden
+bool property LacrimaTears = true auto hidden
 ; Impregnation
 bool property ImpregnateActive = false auto hidden
 bool property ImpregnateHusband = true auto hidden
@@ -238,6 +239,7 @@ bool BabyTrackerTattoosDef = false
 bool SemenCircleTattoosDef = false
 bool WombTattoosDef = false
 bool MenstruationTattoosDef = false
+bool LacrimaTearsDef = true
 ; Impregnate
 bool ImpregnateActiveDef = false
 bool ImpregnateHusbandDef = true
@@ -815,6 +817,7 @@ function LoadProfile(string File)
 	KeyStateWidget = JsonUtil.GetIntValue(s, "GENERAL_HotKey", KeyStateWidget)
 	WidgetAlwaysActive = JsonUtil.GetIntValue(s, "SYSTEM_WidgetAlwaysActive", FWUtility.SwitchInt(WidgetAlwaysActive,1,0))==1
 	PlayAnimations = JsonUtil.GetIntValue(s, "GENERAL_PlayAnimations", FWUtility.SwitchInt(PlayAnimations,1,0))==1
+	LacrimaTears = JsonUtil.GetIntValue(s, "GENERAL_LacrimaTears", FWUtility.SwitchInt(LacrimaTears,1,0))==1
 	
 	ImpregnateLoreFriendly = JsonUtil.GetIntValue(s, "GENERAL_ImpregnateLoreFriendly", FWUtility.SwitchInt(ImpregnateLoreFriendly, 1, 0)) == 1
 	CreatureSperm = JsonUtil.GetIntValue(s, "GENERAL_CreatureSperm", FWUtility.SwitchInt(CreatureSperm, 1, 0)) == 1
@@ -960,6 +963,7 @@ string function SaveProfile(string FileName="")
 	JsonUtil.SetIntValue(s, "GENERAL_HotKey", KeyStateWidget)
 	JsonUtil.SetIntValue(s, "SYSTEM_WidgetAlwaysActive", FWUtility.SwitchInt(WidgetAlwaysActive,1,0))
 	JsonUtil.SetIntValue(s, "GENERAL_PlayAnimations", FWUtility.SwitchInt(PlayAnimations,1,0))
+	JsonUtil.SetIntValue(s, "GENERAL_LacrimaTears", FWUtility.SwitchInt(LacrimaTears,1,0))
 
 	JsonUtil.SetIntValue(s, "GENERAL_ImpregnateLoreFriendly", FWUtility.SwitchInt(ImpregnateLoreFriendly, 1, 0))
 	JsonUtil.SetIntValue(s, "GENERAL_CreatureSperm", FWUtility.SwitchInt(CreatureSperm, 1, 0))
@@ -2686,6 +2690,7 @@ Event OnPageReset(string page)
 		
 		; Check for animation
 		AddToggleOptionST("TogglePlayAnimations","$FW_MENU_SETTINGS_PlayAnimations", PlayAnimations, OPTION_FLAG_NONE)
+		AddToggleOptionST("ToggleLacrimaTears","$FW_MENU_SETTINGS_LacrimaTears", LacrimaTears, OPTION_FLAG_NONE)
 		
 		AddToggleOptionST("ToggleImpregnateLoreFriendly","$FW_MENU_Impregnate_LoreFriendly", ImpregnateLoreFriendly, OPTION_FLAG_NONE)
 
@@ -6984,6 +6989,22 @@ State TogglePlayAnimations
 
 	Event OnHighlightST()
 		SetInfoText("$FW_MENUTXT_SETTINGS_PlayAnimations")
+	EndEvent
+EndState
+
+State ToggleLacrimaTears
+	Event OnSelectST()
+		LacrimaTears = !LacrimaTears
+		SetToggleOptionValueST(LacrimaTears)
+	EndEvent
+
+	Event OnDefaultST()
+		LacrimaTears = LacrimaTearsDef
+		SetToggleOptionValueST(LacrimaTears)
+	EndEvent
+
+	Event OnHighlightST()
+		SetInfoText("$FW_MENUTXT_SETTINGS_LacrimaTears")
 	EndEvent
 EndState
 

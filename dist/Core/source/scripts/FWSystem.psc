@@ -4175,6 +4175,17 @@ function showBornMessage(actor Mother, actor Father, int sex)
 	endif
 endFunction
 
+; Tears through Lacrima's own mod event (Lacrima 0.5.0+): BF does not compile
+; against Lacrima, and without it the event reaches nobody. A new cry replaces the
+; one running, so each call sets her intensity (0 to 1) for the next few seconds.
+; MCM Settings > Tears (Lacrima).
+function Tears(actor a, float intensity, float seconds)
+	if !a || !cfg.LacrimaTears || !a.Is3DLoaded()
+		return
+	endif
+	a.SendModEvent("Lacrima_Cry", (seconds as int) as string, intensity)
+endFunction
+
 function Mimik(actor a, string ExpressionName = "", int Strength = 50, bool bClear = true)
 	; Drive birth faces through MFG Fix (MfgConsoleFuncExt) directly instead of
 	; SexLab, so they work for OStim (and any) setups too - only MFG Fix is

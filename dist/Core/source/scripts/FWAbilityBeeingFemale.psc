@@ -1352,6 +1352,7 @@ function castAbortus(float Strength, bool AllowBleedOut = false)
 
 		bool bIsVaginalBleedingEmitter=false
 		System.Blur(1,AbortusImod)
+		System.Tears(ActorRef, 1.0, 60.0) ; the loss (Lacrima, see FWSystem.Tears)
 		Utility.Wait(1)
 		if AllowBleedOut
 			if playBleedOut
