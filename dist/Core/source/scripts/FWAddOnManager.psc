@@ -70,7 +70,7 @@ string AddOnFolderHash=""
 ; Beeing Female stayed "not compatible" until Refresh AddOns was pressed by hand.
 int AddOnModSignature = 0
 ; Values a save holds from its last add-on scan can be wrong because of how they were READ,
-; with the files unchanged: up to 3.6.13 the DLL read a missing float key as 0, not its
+; with the files unchanged: until the last 3.6.13 upload the DLL read a missing float key as 0, not its
 ; default, and every race listed in an add-on stored Modify_Pain_*_by_FatherRace = 0
 ; (no pain at birth, labor or miscarriage by those fathers). Raise ADDON_SCAN_FORMAT to
 ; make every save rescan once on its next load.
