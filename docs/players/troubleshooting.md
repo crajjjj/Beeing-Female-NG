@@ -196,7 +196,7 @@ Enable Papyrus logging (above), trigger a birth, then search `Papyrus.0.log` for
 
 Attach that with the items below.
 
-## Checking menstruation from the console
+## Testing from the console
 
 With [ConsoleUtil Extended](https://www.nexusmods.com/skyrimspecialedition/mods/133569) installed, BF adds a `bftest` console command. It acts on the actor you left-click in the console, else the one under your crosshair, else yourself, and prints its answer in the console.
 
@@ -205,12 +205,17 @@ bftest status      her cycle phase and day, menstrual blood, pad or tampon, cram
 bftest start       put light menstrual blood on her now (bftest start 1 = heavy); her cycle is not changed
 bftest stop        take the menstrual blood off her now
 bftest phase 3     move her cycle to a phase: 0 follicular, 1 ovulation, 2 luteal, 3 menstruation
+bftest impregnate  make her pregnant now (bftest impregnate 2 = twins; without a number BF rolls it)
+bftest trimester 2 move her pregnancy to trimester 1, 2 or 3
+bftest birth       she goes into labor and gives birth now
 ```
 
 - `start` shows the blood even when the MCM **Menstrual blood** option is off, but her cycle will not cast it again then; `status` shows both MCM toggles.
 - With SlaveTats and the MCM **Menstruation tattoos** option on, the "BF Menstruation" tattoo goes on with the blood (on a UBE body it does so with the option off too, when the UBE tattoo copies are installed, see [UBE Bodies](tattoos.md#ube-bodies)); with **Menstrual blood** off it never does. After `stop` it comes off about a second after you close the console.
 - On a UBE body the blood effect itself does not show, only the tattoo: `start` and `status` say so.
 - `phase 3` starts the period the normal way (cramps, her pad); the blood itself follows on her cycle's later updates, at random. Leaving phase 3 takes the blood off. A pregnant woman is refused: `phase` only moves the menstrual cycle.
+- `impregnate` works like the MCM cheat page: the father is a man whose sperm is in her, else one of Beeing Female's stock fathers. Fertility and contraception are skipped. An NPC is refused when the MCM option for NPC pregnancies is off.
+- `birth` plays the birth once you close the console. If she is in a SexLab or OStim scene, the birth waits for it to end, as a natural one does.
 
 ## Reporting a problem
 

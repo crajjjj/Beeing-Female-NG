@@ -11,7 +11,7 @@ version: 1
 name: BF_Test
 alias: bftest
 script: BF_Test
-help: Beeing Female NG console test harness (menstruation)
+help: Beeing Female NG console test harness (menstruation, pregnancy, birth)
 subs:
   - name: status
     func: Status
@@ -35,3 +35,22 @@ subs:
         type: int
         required: true
         help: 0-3
+  - name: impregnate
+    func: Impregnate
+    help: Make her pregnant now (Trimester 1); the fathers are the men whose sperm is in her, else a stock father. Fertility and contraception are skipped
+    args:
+      - name: children
+        type: int
+        default: 0
+        help: number of babies; 0 (default) lets BF roll it
+  - name: trimester
+    func: Trimester
+    help: Move her pregnancy to trimester 1, 2 or 3 and redraw her belly
+    args:
+      - name: trimester
+        type: int
+        required: true
+        help: 1-3
+  - name: birth
+    func: Birth
+    help: She goes into labor and gives birth now; the birth plays once the console is closed

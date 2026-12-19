@@ -223,7 +223,7 @@ Profiles in `BeeingFemale/HUD/*.ini`, timing in Global Settings INI.
 | `FWAddOnManager.psc` | Add-on discovery, loading, caching |
 | `FWChildActor.psc` | Born child actor behavior |
 | `FWSaveLoad.psc` | Cosave serialization |
-| `BF_Test.psc` | Console test harness (`Hidden`, global functions), exposed through ConsoleUtil Extended by `dist/Core/skse/CustomConsole/BF_Test.yaml`, alias `bftest`: `status`, `start [1]` / `stop` (menstrual blood), `phase 0-3`. Targets the console-selected actor, else the crosshair actor, else the player. YAML arg order = parameter order; never print a `%` (CUE formats it) |
+| `BF_Test.psc` | Console test harness (`Hidden`, global functions), exposed through ConsoleUtil Extended by `dist/Core/skse/CustomConsole/BF_Test.yaml`, alias `bftest`: `status`, `start [1]` / `stop` (menstrual blood), `phase 0-3`, `impregnate [n]` (`ImpregnateA` with the MCM cheat's fathers), `trimester 1-3`, `birth` (labor + `GiveBirth`, the MCM cheat's path). Targets the console-selected actor, else the crosshair actor, else the player. YAML arg order = parameter order; never print a `%` (CUE formats it) |
 
 ## C++ Native Functions (`src/`)
 

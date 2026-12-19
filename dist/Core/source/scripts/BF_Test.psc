@@ -4,6 +4,9 @@ Scriptname BF_Test Hidden
    bftest start [1]    put the menstrual blood on her now (0 light, the default; 1 heavy)
    bftest stop         take the menstrual blood off her now
    bftest phase 3      move her cycle to a phase (0 follicular, 1 ovulation, 2 luteal, 3 menstruation)
+   bftest impregnate [n]  make her pregnant now (n babies; 0, the default, lets BF roll it)
+   bftest trimester 2  move her pregnancy to trimester 1, 2 or 3
+   bftest birth        she gives birth now (once the console is closed)
  Target: the actor clicked in the console, else the one under the crosshair, else the player.}
 
 ; Nothing printed here may contain a percent sign: ConsoleUtil Extended prints
@@ -179,6 +182,134 @@ Function Phase(int newPhase) Global
 	Print("bftest phase: " + NameOf(a) + " " + StateName(old) + " -> " + StateName(StorageUtil.GetIntValue(a, "FW.CurrentState", 0)))
 EndFunction
 
+; Makes her pregnant now, with the fathers the MCM cheat page's "Job to do"
+; picks: the men whose sperm is in her, else one of BF's stock cheat fathers.
+; Goes through ImpregnateA, so the conception event and the add-ons run as for
+; a real conception; fertility, contraception and the lore-friendly check are
+; skipped. 0 children lets BF roll the number, as a conception does.
+; params in YAML order: children
+Function Impregnate(int children) Global
+	Actor a = Target()
+	FWSystem sys = System()
+	FWController ctrl = Controller()
+	if !sys || !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	int valid = sys.IsValidateFemaleActor(a)
+	if valid <= 0
+		Print("bftest impregnate: BF does not cycle " + NameOf(a) + " (validation code " + valid + ")")
+		return
+	endif
+	int old = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if old >= 4 && old <= 7
+		Print("bftest impregnate: " + NameOf(a) + " is already pregnant (" + StateName(old) + "); use bftest trimester or bftest birth")
+		return
+	endif
+	Actor[] fathers = ctrl.GetRelevantSpermActors(a, true)
+	if !fathers || fathers.Length == 0
+		fathers = new Actor[1]
+		int n = sys.CheatAddFather.Length
+		if n > 0
+			fathers[0] = Game.GetForm(sys.CheatAddFather[Utility.RandomInt(0, n - 1)]) as Actor
+		endif
+	endif
+	if children <= 0
+		children = sys.calculateNumChildren(a)
+	endif
+	ctrl.ImpregnateA(a, fathers, children)
+	int now = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if now != 4
+		if a != Game.GetPlayer() && !sys.cfg.NPCCanBecomePregnant
+			Print("bftest impregnate: refused, the MCM option for NPC pregnancies is off")
+		elseif sys.IsParasitePregnant(a)
+			Print("bftest impregnate: refused, " + NameOf(a) + " carries a parasite pregnancy")
+		else
+			Print("bftest impregnate: refused, " + NameOf(a) + " is in " + StateName(now))
+		endif
+		return
+	endif
+	SetBellyOf(a)
+	int babies = StorageUtil.GetIntValue(a, "FW.NumChilds", 0)
+	String who = ""
+	int i = 0
+	while i < babies
+		Actor f = StorageUtil.FormListGet(a, "FW.ChildFather", i) as Actor
+		String name = "unknown"
+		if f
+			name = NameOf(f)
+		endif
+		if i > 0
+			who = who + ", "
+		endif
+		who = who + name
+		i += 1
+	endwhile
+	Print("bftest impregnate: " + NameOf(a) + " is pregnant (Trimester 1) with " + babies + "; father of each: " + who)
+EndFunction
+
+; Moves a pregnant woman to trimester 1, 2 or 3 through ChangeState, the call
+; the MCM cheat page makes, and redraws her belly for it.
+; params in YAML order: trimester
+Function Trimester(int trimester) Global
+	Actor a = Target()
+	FWController ctrl = Controller()
+	if !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	if trimester < 1 || trimester > 3
+		Print("bftest trimester: takes 1-3")
+		return
+	endif
+	int old = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if old < 4 || old > 6
+		Print("bftest trimester: " + NameOf(a) + " is in " + StateName(old) + "; this moves a pregnancy before labor only (bftest impregnate first)")
+		return
+	endif
+	ctrl.ChangeState(a, 3 + trimester)
+	int now = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if now != 3 + trimester
+		Print("bftest trimester: refused, " + NameOf(a) + " stays in " + StateName(now) + " (a miscarriage under way, or NPC pregnancies off in the MCM)")
+		return
+	endif
+	SetBellyOf(a)
+	Print("bftest trimester: " + NameOf(a) + " " + StateName(old) + " -> " + StateName(now))
+EndFunction
+
+; Gives birth now, the way the MCM cheat page's "Job to do" does: labor, then
+; GiveBirth. The birth plays once the console is closed, and a SexLab or OStim
+; scene she is in still holds it back (up to about 15 minutes).
+; params in YAML order: none
+Function Birth() Global
+	Actor a = Target()
+	FWController ctrl = Controller()
+	if !ctrl
+		Print("bftest: BeeingFemale.esm is not loaded")
+		return
+	endif
+	int old = StorageUtil.GetIntValue(a, "FW.CurrentState", 0)
+	if old < 4 || old > 7
+		Print("bftest birth: " + NameOf(a) + " is not pregnant (" + StateName(old) + "); bftest impregnate first")
+		return
+	endif
+	int babies = StorageUtil.GetIntValue(a, "FW.NumChilds", 0)
+	if babies <= 0
+		Print("bftest birth: " + NameOf(a) + " is in " + StateName(old) + " but carries no baby (a miscarriage)")
+		return
+	endif
+	if old != 7
+		ctrl.ChangeState(a, 7)
+		if StorageUtil.GetIntValue(a, "FW.CurrentState", 0) != 7
+			Print("bftest birth: refused, " + NameOf(a) + " could not go into labor (a miscarriage under way, or NPC pregnancies off in the MCM)")
+			return
+		endif
+	endif
+	SetBellyOf(a)
+	Print("bftest birth: " + NameOf(a) + " gives birth to " + babies + " once you close the console")
+	ctrl.GiveBirth(a)
+EndFunction
+
 ; ---------------------------------------------------------------------------
 
 Actor Function Target() Global
@@ -198,6 +329,21 @@ EndFunction
 
 FWController Function Controller() Global
 	return Game.GetFormFromFile(0x182A, "BeeingFemale.esm") as FWController
+EndFunction
+
+; the belly after a state change, as the MCM cheat page redraws it
+Function SetBellyOf(Actor a) Global
+	if a == Game.GetPlayer()
+		FWSystem sys = System()
+		if sys && sys.Player
+			sys.Player.SetBelly()
+		endif
+	else
+		FWController ctrl = Controller()
+		if ctrl
+			ctrl.SetBelly(a)
+		endif
+	endif
 EndFunction
 
 Function Print(String msg) Global
