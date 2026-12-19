@@ -162,6 +162,7 @@ Pre-release checklist. Each scenario should be verified in-game or by code inspe
 | 11.4 | P2 | Race addon overrides | Per-race duration/scale/pain values applied to cycle | FWAddOn_Race |
 | 11.5 | P2 | CME addon spells | Cycle-state magic effects cast/dispelled on transitions | FWAddOn_CycleMagicEffect |
 | 11.6 | P2 | Global addon settings | `FW.AddOn.Global_*` StorageUtil keys populated from global INI | FWAddOnManager |
+| 11.7 | P0 | Missing add-on key keeps its default (birth pain by a vanilla-race father) | Up to 3.6.13 the DLL read a missing float key as 0 instead of the caller's default (`GetPrivateProfile<double>` passed a dangling default string), so every race in `Default Adult Actors.ini` stored `Modify_Pain_GivingBirth/LaborPains/Abortus_by_FatherRace = 0`: painless birth, labor and miscarriage for those fathers. Load a save from 3.6.13 or older: the add-on list rescans once (`AddOnScanFormat`, no MCM Refresh needed). `bftest impregnate`, `bftest birth` with a Nord (or any vanilla-race) father: the BF log shows `GiveBirth: pain scale by father = 1.000000` and a `DamageScale` above 0, and the birth does damage. A race add-on that sets one of those keys to 0 still gives no pain | FWAddOnManager, FWController, BeeingFemale.dll |
 
 ## 12. Integration — SexLab
 

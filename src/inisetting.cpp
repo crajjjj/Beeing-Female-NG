@@ -21,10 +21,15 @@ template <> double GetPrivateProfile(const char* clsnm, const char* rcrdnm, doub
 {
 	std::ostringstream strs;
 	strs << def;
-	//std::string str = strs.str();
-	const char* str = strs.str().c_str();
+	// The default text must outlive the call. It used to be strs.str().c_str(),
+	// a pointer into a temporary destroyed at the end of that statement: MSVC
+	// clears the buffer on destruction, so every MISSING key read as "" = 0
+	// instead of the caller's default (up to 3.6.13). That stored 0 for the
+	// "IncludingZero" add-on keys of every race listed in an add-on, which made
+	// births, labor and miscarriages painless for those fathers.
+	const std::string str = strs.str();
 	char buf[20];
-	GetPrivateProfileString(clsnm, rcrdnm, str, buf, 20, ini);
+	GetPrivateProfileString(clsnm, rcrdnm, str.c_str(), buf, 20, ini);
 	return atof(buf);
 }
 

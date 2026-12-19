@@ -69,6 +69,13 @@ string AddOnFolderHash=""
 ; hash alone never noticed that plugin arriving later: OStim or SexLab installed after
 ; Beeing Female stayed "not compatible" until Refresh AddOns was pressed by hand.
 int AddOnModSignature = 0
+; Values a save holds from its last add-on scan can be wrong because of how they were READ,
+; with the files unchanged: up to 3.6.13 the DLL read a missing float key as 0, not its
+; default, and every race listed in an add-on stored Modify_Pain_*_by_FatherRace = 0
+; (no pain at birth, labor or miscarriage by those fathers). Raise ADDON_SCAN_FORMAT to
+; make every save rescan once on its next load.
+int AddOnScanFormat = 0
+int property ADDON_SCAN_FORMAT = 1 AutoReadOnly
 
 
 
@@ -117,7 +124,7 @@ function OnGameLoad()
 		i+=1
 	endWhile
 	int modSig = Game.GetModCount() * 10000 + Game.GetLightModCount()
-	if H==AddOnFolderHash && bAddOnMiscOK && modSig==AddOnModSignature
+	if H==AddOnFolderHash && bAddOnMiscOK && modSig==AddOnModSignature && AddOnScanFormat==ADDON_SCAN_FORMAT
 	else
 		RefreshAddOnH()
 	endif
@@ -218,6 +225,9 @@ function RefreshAddOnH(int type=127)
 	
 	_LoadingState=0x21
 	AddOnFolderHash=FWUtility.GetDirectoryHash("AddOn")
+	if Math.LogicalAnd(type, ADDON_TYPE_RACE) == ADDON_TYPE_RACE
+		AddOnScanFormat=ADDON_SCAN_FORMAT
+	endif
 	_LoadingState=0x22
 	while c>0
 		_LoadingState=0x30
