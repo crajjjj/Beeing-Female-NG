@@ -8,6 +8,7 @@ When something misbehaves, the logs almost always say why. This page lists where
     - NPCs carry tampons/potions although you disabled NPC items? See [NPCs keep getting tampons and potions with item distribution turned off](#npcs-keep-getting-tampons-and-potions-with-item-distribution-turned-off).
     - Birth happens but no animation plays? See [Birth animations not playing](#birth-animations-not-playing) (usually: run FNIS/Nemesis, then enable **Play Animations**).
     - A child's name changed on its own? Fixed in 3.5.13 — rename them back with [`bf:childname`](children.md#renaming-a-child).
+    - A child or grown child has a dark or black face? See [A child or grown child has a dark or black face](#a-child-or-grown-child-has-a-dark-or-black-face).
 
 ## Where the logs are
 
@@ -23,6 +24,7 @@ The paths below use the SE folder; swap in `Skyrim VR` if you are on VR.
 | **Beeing Female plugin log** | `SKSE\BeeingFemale.log` | The bundled `BeeingFemale.dll` (SKSE plugin) writes here. If this file is **missing**, the DLL never loaded. |
 | **SKSE log** | `SKSE\skse64.log` (`sksevr.log` on VR) | Why a plugin was rejected — usually a wrong game version or a missing Address Library. Search it for `BeeingFemale`. |
 | **Papyrus script log** | `Logs\Script\Papyrus.0.log` | Script-side errors and traces (the cycle, conception, children, add-on framework). **Only written when Papyrus logging is enabled — see below.** |
+| **Beeing Female script log** | `Logs\Script\User\BeeingFemaleNG.0.log` | BF's own step-by-step lines (births, children, grow-up). Also only written when Papyrus logging is enabled. |
 
 !!! note "Mod Organizer 2 users"
     Logs still go to the real `Documents\My Games\...` folder, **not** into MO2's virtual file system or the Overwrite folder. Open them directly from Documents — don't go looking in the Overwrite folder for them.
@@ -83,6 +85,31 @@ If you give birth in (or leave a child in) a cell added by another mod — a pla
 > Note: simply re-picking **"Follow me"** while standing next to the child usually won't get it out of such a cell — the order is set, but the AI still has no path to the exit. The teleport scroll (#2) or `moveto player` (#1) are what actually relocate it.
 
 **Avoid:** importing a *still-a-child* actor into a follower framework (NFF/EFF/AFT) to force it out. While a child, BF manages its AI directly and the two systems conflict; and at the grow-up transition the child actor is replaced by a new adult actor, leaving the framework with a stale reference. Wait until the child becomes an adult, then import freely — that is fully supported.
+
+## A child or grown child has a dark or black face
+
+**Symptoms.** A child, or the adult it grows into, has a face much darker than its body, sometimes almost black.
+
+**Why it happens.** Skyrim takes an NPC's face from one of two places: a face file baked for that exact character (FaceGen), or a face the game builds live, the way it builds the player's. A character with neither, or with a baked file that does not match the record that wins in your load order, gets the dark face.
+
+Where BF's children and grown adults get their faces:
+
+| Who | Where the face comes from |
+|-----|---------------------------|
+| A child with no child pack, any race | BF's Nord stand-in child. BF itself ships no face file for it, only the RS Children patch does, so without that patch this is the dark-face case. |
+| A Nord, Imperial, Breton or Redguard child with the Simple Children or TK Children pack | Built live: no dark face. |
+| A child of any other race with the Simple Children or TK Children pack | The Nord stand-in child, as in the first row. |
+| A child with the RS Children patch | Face files shipped with the patch, for every race. |
+| A grown adult with the BF Adult Pack (installed by default) | Built live from Skyrim's character-creation presets: no dark face. |
+| A grown adult without the Adult Pack, or of a race it does not cover (custom races) | A copy of the same-sex parent's NPC, with whatever face that NPC has in your game. |
+
+**Fix.**
+
+1. **Children:** pick a child pack in the BF installer. `BeeingFemale_RS_ChildActors` needs RS Children Overhaul, covers every race, and also gives the Nord stand-in a face. `BeeingFemale_SimpleChildren_ChildActors` and `BeeingFemale_TKChildren_ChildActors` need Simple Children or TK Children and cover Nord, Imperial, Breton and Redguard. Install only one. A pack picks the look at birth, so children born before you installed it keep their old look; only the RS patch's face for the Nord stand-in also reaches children who already exist.
+2. **Grown adults:** keep the BF Adult Pack installed (`Data\BeeingFemale\AddOn\Default Adult Actors.ini` and `BeeingFemaleAdultPack.esp`). See [Growing Into Adults](children.md#growing-into-adults).
+3. **A face the game builds live is still dark:** another mod changes those NPCs or their race, or ships face files for them. Look for mods that edit Beeing Female's NPCs or child races, in xEdit or in MO2's conflict view.
+
+**Reporting it.** Enable Papyrus logging (above) and include the child's race, the child pack you installed, and these lines from `Logs\Script\User\BeeingFemaleNG.0.log`: `SpawnChildActor: resolved newChildBase=` (written when the child is born) and `GrowChildToAdult` (written when it grows up). They name the NPC each face comes from.
 
 ## NPCs keep getting tampons and potions with item distribution turned off
 
