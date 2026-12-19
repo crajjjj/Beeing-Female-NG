@@ -1464,8 +1464,8 @@ endFunction
 
 ; UBE (UBE_AllRace.esp) races have their own body UV layout, so a tattoo painted
 ; for CBBE lands in the wrong place on them. A converted copy of each texture sits
-; under slavetats\UBE\ at the same sub-path: BF's installer adds BF's with the
-; tattoo packs when UBE_AllRace.esp is in the load order, and it is
+; under slavetats\UBE\ at the same sub-path: BF's installer has them as an option
+; (ticked when UBE_AllRace.esp is in the load order), and it is
 ; also where the UBE build of SlaveTatsNG and the community UBE conversion packs
 ; look. That build does not swap a texture already under UBE\, so the two never
 ; stack. Without the copy on disk the stock texture is kept: SlaveTats refuses a

@@ -115,7 +115,7 @@ Function Start(int level) Global
 	elseif ctrl.MenstruationTattooWanted(a)
 		Print("  the tattoo goes on with the blood; bftest status shows it")
 	elseif ube
-		Print("  no tattoo: the UBE tattoo textures are not installed (reinstall BF with UBE in the load order)")
+		Print("  no tattoo: the UBE tattoo textures are not installed (reinstall BF and tick UBE tattoo copies)")
 	else
 		Print("  MCM 'Menstruation tattoos' is off: no tattoo")
 	endif
