@@ -94,6 +94,20 @@ bool function OnPainSound(actor Mother)
 	return false
 endfunction
 
+; The animating faction alone is not enough: OnGiveBirthStart above puts the
+; mother in it for BF's own birth, so a birth that never reached OnGiveBirthEnd
+; would leave her "in a scene" for good. A SexLab thread holding her is the
+; scene; the faction test only keeps the thread search off everyone else.
+bool function IsActorInScene(actor akActor)
+	if !bSexLab || !SexLab || !akActor
+		return false
+	endif
+	if !SexLab.IsActorActive(akActor)
+		return false
+	endif
+	return SexLab.FindActorController(akActor) >= 0
+endFunction
+
 bool function OnAllowFFCum(Actor WomanToAdd, Actor denor)
 	if !bSexLab ;Tkc (Loverslab): optimization
 		return false

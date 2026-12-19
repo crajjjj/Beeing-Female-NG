@@ -1,6 +1,6 @@
 <!-- Created with FOMOD Creation Tool 1.7.0.37 [http://www.nexusmods.com/fallout4/mods/6821] --> 
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd"> 
-    <moduleName>Beeing Female NG 3.6.12</moduleName>
+    <moduleName>Beeing Female NG 3.6.13</moduleName>
     <moduleImage path="Fomod_resources\fw.jpg" /> 
     <requiredInstallFiles> 
         <folder source="Core" destination="" /> 
@@ -218,7 +218,7 @@
 				<group name="SlaveTats Tattoo Packs" type="SelectAny">
 					<plugins order="Explicit">
 						<plugin name="Womb &amp; Birth-count tattoos">
-							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) and the BabyTracker tattoos (birth-count tally and semen circle). Enable the matching toggles on the MCM Children page after install. Requires SlaveTats; safe to skip if you do not use it.</description>
+							<description>Optional SlaveTats overlay packs that BF can drive from the cycle: the Womb State Tattoo (a womb diagram following ovulation, semen fill, fertilization, pregnancy phases, multiples and birth) the BabyTracker tattoos (birth-count tally and semen circle) and the Menstruation tattoo (a blood splatter shown together with the menstrual blood effect). Enable the matching toggles on the MCM Children page after install. For UBE characters, also install the UBE tattoo textures option of BF UBE Support. Requires SlaveTats; safe to skip if you do not use it.</description>
 							<image path="Fomod_resources\fw.jpg" />
 							<files>
 								<folder source="SlaveTats" destination="" priority="0" />

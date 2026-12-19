@@ -971,12 +971,15 @@ function GiveBirth(actor Mother)
 		return;
 	EndIf
 
-	; --- DHLP: respect other mods that hold the actor in a scene ---
+	; --- DHLP / sex scenes: respect other mods that hold the actor in a scene ---
 	; Wait out any active dhlp-Suspend (Devious Devices, defeat, OStim
-	; listeners, ...) before we strip / lock / animate. The re-entrancy guard
-	; below still de-dupes concurrent triggers (the claim happens after this
-	; wait), and the wait is capped so a leaked suspend from a misbehaving mod
-	; can never block birth forever (~15 min: 90 * 10s).
+	; listeners, ...) and any SexLab / OStim scene the mother is in, as the
+	; misc AddOns report it (FWAddOn_Misc.IsActorInScene), before we strip /
+	; lock / animate: the lay-down and the player lock would end that scene.
+	; The re-entrancy guard below still de-dupes concurrent triggers (the
+	; claim happens after this wait), and the wait is capped so a leaked
+	; suspend or a scene that never ends can never block birth forever
+	; (~15 min: 90 * 10s).
 	; Game-time ticks keep arriving under the sleep / wait menu, and a labor that
 	; runs out there lands here with the menu still open: the control lock, the
 	; birth camera and the lay-down would all be applied to a paused game.
@@ -985,18 +988,25 @@ function GiveBirth(actor Mother)
 		Utility.Wait(0.1)
 	endif
 	int dhlpWaited = 0
-	if System.IsDHLPSuspended()
+	bool dhlpHeld = System.IsDHLPSuspended()
+	bool sceneHeld = Manager.IsActorInScene(Mother)
+	if dhlpHeld
 		FW_log.WriteLog("FWController.GiveBirth: DHLP suspend active for " + Mother + " - deferring birth scene start")
 	endif
-	while System.IsDHLPSuspended() && dhlpWaited < 90
+	if sceneHeld
+		FW_log.WriteLog("FWController.GiveBirth: " + Mother + " is in a SexLab / OStim scene - postponing the birth until it ends")
+	endif
+	while (dhlpHeld || sceneHeld) && dhlpWaited < 90
 		Utility.Wait(10.0)
 		dhlpWaited += 1
+		dhlpHeld = System.IsDHLPSuspended()
+		sceneHeld = Manager.IsActorInScene(Mother)
 	endWhile
 	if dhlpWaited > 0
-		if System.IsDHLPSuspended()
-			FW_log.WriteLog("FWController.GiveBirth: DHLP suspend still active after ~" + (dhlpWaited * 10) + "s cap - proceeding with birth for " + Mother)
+		if dhlpHeld || sceneHeld
+			FW_log.WriteLog("FWController.GiveBirth: still held after ~" + (dhlpWaited * 10) + "s cap (DHLP=" + dhlpHeld + ", scene=" + sceneHeld + ") - proceeding with birth for " + Mother)
 		else
-			FW_log.WriteLog("FWController.GiveBirth: DHLP suspend cleared after ~" + (dhlpWaited * 10) + "s - resuming birth for " + Mother)
+			FW_log.WriteLog("FWController.GiveBirth: DHLP suspend / scene cleared after ~" + (dhlpWaited * 10) + "s - resuming birth for " + Mother)
 		endif
 	endif
 

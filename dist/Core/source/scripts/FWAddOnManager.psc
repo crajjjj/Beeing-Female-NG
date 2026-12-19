@@ -5122,6 +5122,23 @@ bool function CheckForCondome(actor Woman, actor Man)
 	return false
 endfunction
 
+; True while any misc AddOn reports akActor in a sex scene (SexLab, OStim, ...).
+bool function IsActorInScene(actor akActor)
+	if !akActor
+		return false
+	endif
+	int i=0
+	while i<iMisc
+		if Misc[i] as FWAddOn_Misc
+			if Misc[i].IsActorInScene(akActor)
+				return true
+			endif
+		endIf
+		i+=1
+	endWhile
+	return false
+endFunction
+
 function RegisterChildPerk(FWChildSettings childSettings)
 	int i=0
 	while i<iMisc

@@ -20,6 +20,7 @@ Beeing Female NG ships an INI-driven add-on framework that lets external mods ex
 - Custom adult actor/voice selection for the grow-up feature (`AdultActor_*` — see [Adult Actor Add-ons](#adult-actor-add-ons-grow-up-feature) below).
 - Integration hooks via misc add-ons (SexLab/OStim/Bathing in Skyrim).
 - Add-on event hooks: `OnGiveBirthStart/End`, `OnLaborPain`, `OnBabySpawn`, `OnMagicEffectApply` (opt-in per effect - see [Magic-effect hooks](#magic-effect-hooks)), camera start/stop.
+- A scene check, `IsActorInScene`, that holds a birth back while the mother is in a sex scene (see [Scene check](#scene-check)).
 
 ## Default Behaviors
 
@@ -146,6 +147,15 @@ endFunction
 BF collects the filters from every active misc add-on and registers exactly those with PO3 Papyrus Extender's `OnMagicEffectApplyEx`, which filters in C++. Register nothing and your `OnMagicEffectApply` never fires - and BF pays nothing for it.
 
 This is not negotiable, and it is why the hook is opt-in: the plain `ActiveMagicEffect.OnMagicEffectApply` event cannot be filtered, and BF's cycle ability rides on every tracked female, so listening for everything cost one Papyrus stack per magic effect per tracked female - hundreds of thousands per hour in a crowded hold, enough to back the VM queue up until dialogue and doors take seconds to respond. Resolve your effects with `Game.GetFormFromFile` in `OnGameLoad`, and if the set changes afterwards raise `SendModEvent("FW_OMEARefresh")` so the abilities rebuild their filters (`BFA_BathingInSkyrim` does this once its bathing effects resolve, a few seconds after load).
+
+## Scene check
+
+A misc add-on's `bool IsActorInScene(Actor akActor)` answers whether the actor is in a sex scene of the framework the add-on covers. BF asks every misc add-on and takes any `true` as "in a scene":
+
+- A due birth waits until no add-on says so. That wait shares the [`dhlp-Suspend`](modevents.md) wait and its cap of about 15 minutes, after which the birth goes ahead.
+- The water break leaves the player's controls alone, and a miscarriage plays no collapse animation.
+
+The base returns `false`. The shipped SexLab add-on answers with SexLab's thread lookup, not with the animating faction alone, because BF itself puts a mother in that faction for the length of her birth. The OStim add-on asks `OStim.IsActorActive`. A scene framework of your own needs only this one function. BF calls it every 10 seconds while a birth waits, so keep it cheap.
 
 ## Bundled Optional Patches
 

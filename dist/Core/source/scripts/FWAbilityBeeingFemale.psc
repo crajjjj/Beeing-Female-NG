@@ -1341,16 +1341,23 @@ function castAbortus(float Strength, bool AllowBleedOut = false)
 	endIf
 	Abortus_DamageScale *= (Strength * my_Abortus_DamageScale)
 	if(Abortus_DamageScale > 0)
-		if IsPlayer
+		; In a SexLab / OStim scene the scene owns her pose and the player's
+		; controls: the loss still happens, without the collapse or the lock.
+		bool inScene = Manager.IsActorInScene(ActorRef)
+		bool lockPlayer = IsPlayer && !inScene
+		bool playBleedOut = AllowBleedOut && !inScene
+		if lockPlayer
 			FWUtility.LockPlayer()
 		endif
-		
+
 		bool bIsVaginalBleedingEmitter=false
 		System.Blur(1,AbortusImod)
 		Utility.Wait(1)
 		if AllowBleedOut
-			Debug.SendAnimationEvent(ActorRef, "IdleForceDefaultState")
-			Debug.SendAnimationEvent(ActorRef, "BleedOutStart")
+			if playBleedOut
+				Debug.SendAnimationEvent(ActorRef, "IdleForceDefaultState")
+				Debug.SendAnimationEvent(ActorRef, "BleedOutStart")
+			endif
 			Utility.Wait(2)
 			if ( ActorRef.WornHasKeyword(KwArmorCuirass) || ActorRef.WornHasKeyword(KwClothingBody) ) ;Tkc (Loverslab): optimization
 			else;if !( ActorRef.WornHasKeyword(KwArmorCuirass) || ActorRef.WornHasKeyword(KwClothingBody) )
@@ -1386,7 +1393,7 @@ function castAbortus(float Strength, bool AllowBleedOut = false)
 			System.Message( FWUtility.StringReplace( Contents.NPCHasLostItsChild,"{0}",ActorRef.GetLeveledActorBase().GetName()), System.MSG_Immersive)
 		endif
 		
-		if AllowBleedOut
+		if playBleedOut
 			Debug.SendAnimationEvent(ActorRef, "BleedOutStop");
 		endif
 	
@@ -1398,7 +1405,7 @@ function castAbortus(float Strength, bool AllowBleedOut = false)
 		StorageUtil.UnsetIntValue(ActorRef,"FW.AbortusInduced")
 		
 		Utility.Wait(1)
-		if IsPlayer
+		if lockPlayer
 			FWUtility.UnlockPlayer()
 		endif
 	else
@@ -2221,21 +2228,8 @@ bool function ShouldAutoEquipHygiene()
 	if !ActorRef
 		return false
 	endif
-	if Game.GetModByName("SexLab.esm") != 255
-		Faction sexlabAnimating = Game.GetFormFromFile(0x00E50F, "SexLab.esm") as Faction
-		if sexlabAnimating && ActorRef.IsInFaction(sexlabAnimating)
-			return false
-		endif
-	endif
-	; ESL-flagged OStim.esp (Standalone 7.5+) needs the light index check.
-	; GetLightModByName's not-found sentinel is 0xFFFF (255 is a valid light index).
-	if Game.GetModByName("OStim.esp") != 255 || Game.GetLightModByName("OStim.esp") != 65535
-		Faction ostimExcitement = Game.GetFormFromFile(0x000D93, "OStim.esp") as Faction
-		if ostimExcitement && ActorRef.IsInFaction(ostimExcitement)
-			return false
-		endif
-	endif
-	return true
+	; A SexLab / OStim scene owns her outfit; the misc AddOns answer that.
+	return !Manager.IsActorInScene(ActorRef)
 endFunction
 
 float SleepingStart
@@ -3188,9 +3182,14 @@ state LaborPains_State
 		  else;if !bWatersBroken
 			bWatersBroken = true
 			System.ActorAddSpellOpt(ActorRef,Effect_Eroeffnungswehen, ShowMsg=cfg.Messages<4) ;Tkc (Loverslab): added ShowMsg parameter to not show messages when Innmersion or None Messages mode
+			; A SexLab / OStim scene holds the player already: the unlock below
+			; would hand the controls back in the middle of it.
+			bool lockPlayer = IsPlayer && !Manager.IsActorInScene(ActorRef)
 			;if ActorRef==PlayerRef
 			if IsPlayer ;Tkc (Loverslab): optimization. IsPlayer is true if ActorRef==PlayerRef
-				FWUtility.LockPlayer()
+				if lockPlayer
+					FWUtility.LockPlayer()
+				endif
 				System.Message(Contents.YourPregnantWaterBreaks,System.MSG_Immersive)
 			else
 				System.Message( FWUtility.StringReplace(Contents.NPCPregnantWaterBreaks,"{0}",ActorRef.GetLeveledActorBase().GetName()) ,System.MSG_Low)
@@ -3198,8 +3197,7 @@ state LaborPains_State
 			FWUtility.EquipItem(ActorRef,AmnioticFluid)
 			Utility.Wait(8)
 			FWUtility.UnequipItem(ActorRef,AmnioticFluid)
-			;if ActorRef==PlayerRef
-			if IsPlayer ;Tkc (Loverslab): optimization. IsPlayer is true if ActorRef==PlayerRef
+			if lockPlayer
 				FWUtility.UnlockPlayer()
 			endif
 		  endif

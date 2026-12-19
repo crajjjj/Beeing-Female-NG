@@ -65,6 +65,7 @@ Pre-release checklist. Each scenario should be verified in-game or by code inspe
 | 4.9 | P1 | Child listed once | Activate (talk to) a newborn the moment it appears: the MCM Children page shows one row for it. A save that already holds a doubled row loses the extra one on the next load (log: `dropping duplicate FW.Babys entry`) | FWSystem, FWChildActor |
 | 4.10 | P1 | Baby item hatches once | Item/Actor spawn mode with a hatch due, then skip time: one child per baby item. Twins sharing an armor base still hatch as two children | FWAbilityBeeingFemale |
 | 4.11 | P1 | SLIF type on SLIF NG uses body-part keys | Visual scaling type SLIF with SLIF NG installed: a pregnant 3BA actor and a pregnant UBE actor both grow belly AND breasts, each through her own SLIF NG body profile (SLIF NG actor page shows `Node Belly` / `Node Breast` contributions from "Beeing Female", no `Morph PregnancyBelly` / `Morph Breasts` rows from it). A save that was mid-pregnancy on the old path does not double the belly on the first update. With the original SLIF the type still sends `PregnancyBelly` and `Breasts` by name | FWAbilityBeeingFemale `UpdateSLIFType`, FWSystemConfig `HasSLIFNG` |
+| 4.12 | P1 | Birth waits for a SexLab / OStim scene | Run `bf:forcebirth` on a pregnant woman in a running SexLab scene, then again in an OStim scene: no lay-down, strip or player lock while the scene runs, and the BF log shows `GiveBirth: ... is in a SexLab / OStim scene - postponing the birth until it ends`. Within about 10 s of the scene's end the birth starts (`DHLP suspend / scene cleared after ~Ns - resuming birth`). A scene still running after about 15 min: `still held after ~900s cap (DHLP=False, scene=True) - proceeding`. Labor starting in a scene on the player: the water-break message and fluid, but the scene keeps the controls (no unlock mid-scene). A mother left in SexLab's animating faction by BF's own birth, with no SexLab thread, is not in a scene | FWController `GiveBirth`, FWAddOnManager / FWAddOn_Misc `IsActorInScene`, BFA_ssl, BFA_Ostim, FWAbilityBeeingFemale |
 
 ## 5. Miscarriage (Abortus)
 
@@ -74,6 +75,7 @@ Pre-release checklist. Each scenario should be verified in-game or by code inspe
 | 5.2 | P1 | Stillbirth during Trimester 3 | `abortus > 2` blocks state 7, notification shown | FWAbilityBeeingFemale |
 | 5.3 | P2 | Abortus disabled in MCM | `cfg.abortus == false` → suppressed regardless of health | FWController |
 | 5.4 | P2 | Abortion Draught price | Inventory value 250, merchants charge more than that (not 1 septim); a Value edited in xEdit changes it. The record needs No Auto Calc: auto calc ignores Value and its effect's base cost is 0 | BeeingFemaleSE_Opt.esp ALCH 0xD72 |
+| 5.5 | P2 | Miscarriage during a scene | Set a pregnant woman to `bf:babyhealth 0` and have the miscarriage land while she is in a SexLab or OStim scene: the loss, pain, blood and message happen, but no bleedout collapse and, on the player, no control lock; the scene keeps running. Outside a scene the bleedout plays as before | FWAbilityBeeingFemale `castAbortus` |
 
 ## 6. Male Virility
 

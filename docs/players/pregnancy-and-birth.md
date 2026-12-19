@@ -98,6 +98,8 @@ When the third trimester ends, labor begins (State 7). Birth is a multi-stage pr
 3. **Pushing** -- strongest pain, each baby is delivered one at a time
 4. **Afterpains** -- final stage before recovery
 
+If the mother is in a SexLab or OStim scene when the birth is due, the birth waits until the scene is over (at most about 15 minutes, then it goes ahead). During a scene the water break does not take over the player's controls, and a miscarriage happens without the collapse animation, so the scene keeps running.
+
 For each child, a health check determines if the birth is successful:
 
 - **Live birth** -- a child actor is spawned in the world

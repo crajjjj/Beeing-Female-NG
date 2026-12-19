@@ -217,6 +217,16 @@ actor function OnSleepSexStop(actor p, actor aSexPartner)
 endFunction
 
 
+; Return true while akActor is in a sex scene of the framework this AddOn covers.
+; BF asks every misc AddOn (FWAddOnManager.IsActorInScene): a birth waits until
+; no AddOn says so any more, and the water break and the miscarriage leave the
+; player's controls and the actor's animation alone during a scene.
+; Called often (every 10 s while a birth waits), so keep it cheap.
+bool function IsActorInScene(actor akActor)
+	return false
+endFunction
+
+
 
 
 

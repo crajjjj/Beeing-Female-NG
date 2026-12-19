@@ -179,6 +179,8 @@ INI-driven extensibility without script editing.
 
 Event hooks: `OnGiveBirthStart/End`, `OnLaborPain`, `OnBabySpawn`, `OnMagicEffectApply`
 
+Scene check (3.6.13): `FWAddOn_Misc.IsActorInScene(actor)`, OR-ed over every misc add-on by `FWAddOnManager.IsActorInScene`. `GiveBirth` waits on it inside the DHLP wait (one loop, same ~15 min cap); the water break and `castAbortus` skip `LockPlayer` and the bleedout animation while it is true; `ShouldAutoEquipHygiene` uses it too. `BFA_ssl` answers with `SexLab.FindActorController` behind the animating-faction test, never the faction alone: its own `OnGiveBirthStart` puts the mother in that faction for the birth. `BFA_Ostim` asks `OStim.IsActorActive`.
+
 ### 7. Integration Layer
 
 - **SexLab** (`BFA_ssl.psc`): hooks orgasm events, Devious Devices awareness, hentairim tag support

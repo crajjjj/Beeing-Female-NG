@@ -137,6 +137,13 @@ bool function IsOstimActive()
 	return bOstim
 endFunction
 
+bool function IsActorInScene(actor akActor)
+	if !bOstim || !OStim || !akActor
+		return false
+	endif
+	return OStim.IsActorActive(akActor)
+endFunction
+
 bool function IsActive()
 	return bOstim
 endFunction
